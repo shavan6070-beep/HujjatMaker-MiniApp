@@ -66,129 +66,109 @@ def set_cell_text(cell, text, bold=False, size=9):
     r.font.name = "Times New Roman"
     r.font.size = Pt(size)
 
+LABELS = {
+    "uz": {"title":"MA’LUMOTNOMA", "work":"MEHNAT FAOLIYATI", "relatives":"YAQIN QARINDOSHLARI HAQIDA MA’LUMOT", "fields":[("Familiyasi, ismi va otasining ismi:","fio"),("Tug‘ilgan sana:","birth_date"),("Tug‘ilgan joyi:","birth_place"),("Millati:","nationality"),("Ma’lumoti:","education"),("Tamomlagan:","graduated"),("Ma’lumoti bo‘yicha mutaxassisligi:","specialty"),("Ilmiy darajasi:","degree"),("Ilmiy unvoni:","academic_title"),("Qaysi chet tillarini biladi:","languages"),("Partiyaviyligi:","party"),("Davlat mukofotlari bilan taqdirlanganmi (qaysi):","awards"),("Harbiy (maxsus) unvoni:","military_rank"),("Xalq deputatlari Kengashi deputatimi yoki boshqa saylanadigan organ a’zosimi:","elected")], "table":["Qarindoshligi","Familiyasi, ismi va otasining ismi","Tug‘ilgan yili va joyi","Ish joyi va lavozimi","Turar joyi"]},
+    "uzc": {"title":"МАЪЛУМОТНОМА", "work":"МЕҲНАТ ФАОЛИЯТИ", "relatives":"ЯҚИН ҚАРИНДОШЛАРИ ҲАҚИДА МАЪЛУМОТ", "fields":[("Фамилияси, исми ва отасининг исми:","fio"),("Туғилган сана:","birth_date"),("Туғилган жойи:","birth_place"),("Миллати:","nationality"),("Маълумоти:","education"),("Тамомлаган:","graduated"),("Маълумоти бўйича мутахассислиги:","specialty"),("Илмий даражаси:","degree"),("Илмий унвони:","academic_title"),("Қайси чет тилларини билади:","languages"),("Партиявийлиги:","party"),("Давлат мукофотлари билан тақдирланганми (қандай):","awards"),("Ҳарбий (махсус) унвони:","military_rank"),("Халқ депутатлари Кенгаши депутатими ёки бошқа сайланадиган орган аъзосими:","elected")], "table":["Қариндошлиги","Фамилияси, исми ва отасининг исми","Туғилган йили ва жойи","Иш жойи ва лавозими","Турар жойи"]},
+    "ru": {"title":"СПРАВКА", "work":"ТРУДОВАЯ ДЕЯТЕЛЬНОСТЬ", "relatives":"СВЕДЕНИЯ О БЛИЗКИХ РОДСТВЕННИКАХ", "fields":[("Фамилия, имя и отчество:","fio"),("Дата рождения:","birth_date"),("Место рождения:","birth_place"),("Национальность:","nationality"),("Образование:","education"),("Окончил(а):","graduated"),("Специальность по образованию:","specialty"),("Учёная степень:","degree"),("Учёное звание:","academic_title"),("Иностранные языки:","languages"),("Партийность:","party"),("Государственные награды (какие):","awards"),("Воинское (специальное) звание:","military_rank"),("Членство в выборных органах:","elected")], "table":["Степень родства","Фамилия, имя и отчество","Год и место рождения","Место работы и должность","Место жительства"]},
+    "en": {"title":"REFERENCE", "work":"EMPLOYMENT HISTORY", "relatives":"INFORMATION ABOUT CLOSE RELATIVES", "fields":[("Full name:","fio"),("Date of birth:","birth_date"),("Place of birth:","birth_place"),("Nationality:","nationality"),("Education:","education"),("Graduated from:","graduated"),("Specialty:","specialty"),("Academic degree:","degree"),("Academic title:","academic_title"),("Foreign languages:","languages"),("Party affiliation:","party"),("State awards (which):","awards"),("Military (special) rank:","military_rank"),("Membership in elected bodies:","elected")], "table":["Relationship","Full name","Year and place of birth","Workplace and position","Home address"]}
+}
+
+def get_labels(data):
+    lang = data.get("language", "uzc")
+    return LABELS.get(lang, LABELS["uzc"])
+
 def make_docx(data, photo_bytes):
+    labels = get_labels(data)
     doc = Document()
     sec = doc.sections[0]
     sec.top_margin = Cm(1.5); sec.bottom_margin = Cm(1.5)
     sec.left_margin = Cm(2); sec.right_margin = Cm(1.5)
     normal = doc.styles["Normal"]
     normal.font.name = "Times New Roman"; normal.font.size = Pt(11)
-
     if photo_bytes:
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         p.add_run().add_picture(io.BytesIO(photo_bytes), width=Cm(3), height=Cm(4))
-
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = p.add_run("МАЪЛУМОТНОМА"); r.bold = True; r.font.name = "Times New Roman"; r.font.size = Pt(16)
-
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = p.add_run(labels["title"]); r.bold = True; r.font.name = "Times New Roman"; r.font.size = Pt(16)
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run(data.get("fio", "")); r.bold = True; r.font.size = Pt(13)
-
     works = data.get("work", [])
     if works:
-        p = doc.add_paragraph()
-        r = p.add_run("МЕҲНАТ ФАОЛИЯТИ"); r.bold = True
+        p = doc.add_paragraph(); r = p.add_run(labels["work"]); r.bold = True
         for item in works:
-            p = doc.add_paragraph()
-            p.paragraph_format.space_after = Pt(1)
+            p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(1)
             p.add_run(f'{item.get("period","")}: ').bold = True
-            p.add_run(item.get("position",""))
-
-    fields = [
-        ("Туғилган йили:", "birth_year"), ("Миллати:", "nationality"),
-        ("Маълумоти:", "education"), ("Маълумоти бўйича мутахассислиги:", "specialty"),
-        ("Илмий даражаси:", "degree"), ("Қайси чет тилларини билади:", "languages"),
-        ("Давлат мукофотлари билан тақдирланганми (қанақа):", "awards"),
-        ("Халқ депутатлари, республика, вилоят, шаҳар ва туман Кенгаши депутатими ёки бошқа сайланадиган органларнинг аъзосими (тўлиқ кўрсатилиши лозим):", "elected"),
-        ("Туғилган жойи:", "birth_place"), ("Партиявийлиги:", "party"),
-        ("Тамомлаган:", "graduated"), ("Илмий унвони:", "academic_title"),
-        ("Ҳарбий (махсус) унвони:", "military_rank"),
-    ]
-    for label, key in fields:
-        p = doc.add_paragraph()
-        p.paragraph_format.space_after = Pt(2)
+            p.add_run(item.get("position", ""))
+    for label, key in labels["fields"]:
+        if key == "fio":
+            continue
+        p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(2)
         p.add_run(label + " ").bold = True
-        p.add_run(data.get(key, "") or "—")
-
+        value = data.get(key, "")
+        if key == "birth_date" and not value:
+            value = data.get("birth_year", "")
+        p.add_run(value or "—")
     relatives = data.get("relatives", [])
     if relatives:
         doc.add_page_break()
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = p.add_run("ФИОнинг ЯҚИН ҚАРИНДОШЛАРИ ҲАҚИДА МАЪЛУМОТ")
-        r.bold = True; r.font.size = Pt(13)
-        table = doc.add_table(rows=1, cols=5)
-        table.alignment = WD_TABLE_ALIGNMENT.CENTER
-        table.style = "Table Grid"
-        headers = ["Қариндошлиги", "Фамилияси, исми ва отасининг исми", "Туғилган йили ва жойи", "Иш жойи ва лавозими", "Турар жойи"]
-        for i, h in enumerate(headers):
+        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p.add_run(labels["relatives"]); r.bold = True; r.font.size = Pt(13)
+        table = doc.add_table(rows=1, cols=5); table.alignment = WD_TABLE_ALIGNMENT.CENTER; table.style = "Table Grid"
+        for i, h in enumerate(labels["table"]):
             set_cell_text(table.rows[0].cells[i], h, True, 8); set_cell_shading(table.rows[0].cells[i], "D9EAD3")
         for rel in relatives:
             cells = table.add_row().cells
             vals = [rel.get("relation",""), rel.get("name",""), rel.get("birth",""), rel.get("job",""), rel.get("address","")]
             for i, v in enumerate(vals):
-                set_cell_text(cells[i], v, False, 8)
-                cells[i].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-
-    out = io.BytesIO()
-    doc.save(out)
-    return out.getvalue()
+                set_cell_text(cells[i], v, False, 8); cells[i].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+    out = io.BytesIO(); doc.save(out); return out.getvalue()
 
 def make_pdf(data, photo_bytes):
+    from xml.sax.saxutils import escape
+    labels = get_labels(data)
     out = io.BytesIO()
     pdf = SimpleDocTemplate(out, pagesize=A4, rightMargin=1.5*cm, leftMargin=2*cm, topMargin=1.5*cm, bottomMargin=1.5*cm)
     font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     if Path(font_path).exists():
-        pdfmetrics.registerFont(TTFont("DV", font_path))
-        pdfmetrics.registerFont(TTFont("DVB", bold_path if Path(bold_path).exists() else font_path))
-        font, bold = "DV", "DVB"
+        if "HMDejaVu" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("HMDejaVu", font_path))
+            pdfmetrics.registerFont(TTFont("HMDejaVu-Bold", bold_path if Path(bold_path).exists() else font_path))
+        font, bold = "HMDejaVu", "HMDejaVu-Bold"
     else:
         font, bold = "Helvetica", "Helvetica-Bold"
     styles = getSampleStyleSheet()
-    body = ParagraphStyle("UzBody", parent=styles["BodyText"], fontName=font, fontSize=8.5, leading=12, spaceAfter=4)
-    heading = ParagraphStyle("UzHeading", parent=body, fontName=bold, fontSize=14, alignment=1, spaceAfter=8)
-    name_style = ParagraphStyle("UzName", parent=body, fontName=bold, fontSize=11, alignment=1, spaceAfter=10)
+    body = ParagraphStyle("HMBody", parent=styles["BodyText"], fontName=font, fontSize=8.5, leading=12, spaceAfter=4)
+    heading = ParagraphStyle("HMHeading", parent=body, fontName=bold, fontSize=14, alignment=1, spaceAfter=8)
+    name_style = ParagraphStyle("HMName", parent=body, fontName=bold, fontSize=11, alignment=1, spaceAfter=10)
     story = []
     if photo_bytes:
         try:
-            im = RLImage(io.BytesIO(photo_bytes), width=3*cm, height=4*cm)
-            im.hAlign = "RIGHT"; story.append(im)
+            im = RLImage(io.BytesIO(photo_bytes), width=3*cm, height=4*cm); im.hAlign="RIGHT"; story.append(im)
         except Exception:
             pass
-    story += [Paragraph("МАЪЛУМОТНОМА", heading), Paragraph(data.get("fio",""), name_style)]
+    story += [Paragraph(escape(labels["title"]), heading), Paragraph(escape(data.get("fio", "")), name_style)]
+    if data.get("work"):
+        story.append(Paragraph(f"<b>{escape(labels['work'])}</b>", body))
     for w in data.get("work", []):
-        story.append(Paragraph(f'<b>{w.get("period","")}</b>: {w.get("position","")}', body))
+        story.append(Paragraph(f'<b>{escape(str(w.get("period", "")))}</b>: {escape(str(w.get("position", "")))}', body))
     story.append(Spacer(1, 6))
-    fields = [
-        ("Туғилган йили:", "birth_year"), ("Миллати:", "nationality"),
-        ("Маълумоти:", "education"), ("Маълумоти бўйича мутахассислиги:", "specialty"),
-        ("Илмий даражаси:", "degree"), ("Қайси чет тилларини билади:", "languages"),
-        ("Давлат мукофотлари билан тақдирланганми (қанақа):", "awards"),
-        ("Халқ депутатлари, республика, вилоят, шаҳар ва туман Кенгаши депутатими ёки бошқа сайланадиган органларнинг аъзосими (тўлиқ кўрсатилиши лозим):", "elected"),
-        ("Туғилган жойи:", "birth_place"), ("Партиявийлиги:", "party"),
-        ("Тамомлаган:", "graduated"), ("Илмий унвони:", "academic_title"),
-        ("Ҳарбий (махсус) унвони:", "military_rank"),
-    ]
-    for label, key in fields:
-        value = (data.get(key, "") or "—").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        story.append(Paragraph(f"<b>{label}</b> {value}", body))
+    for label, key in labels["fields"]:
+        if key == "fio": continue
+        value = data.get(key, "")
+        if key == "birth_date" and not value: value = data.get("birth_year", "")
+        story.append(Paragraph(f"<b>{escape(label)}</b> {escape(str(value or '—'))}", body))
     rels = data.get("relatives", [])
     if rels:
         from reportlab.platypus import PageBreak
-        story.append(PageBreak())
-        story.append(Paragraph("ФИОнинг ЯҚИН ҚАРИНДОШЛАРИ ҲАҚИДА МАЪЛУМОТ", heading))
-        rows = [[Paragraph(f"<b>{x}</b>", body) for x in ["Қариндошлиги", "Фамилияси, исми ва отасининг исми", "Туғилган йили ва жойи", "Иш жойи ва лавозими", "Турар жойи"]]]
-        for r in rels:
-            rows.append([Paragraph((r.get(k,"") or "—").replace("&","&amp;").replace("<","&lt;"), body) for k in ["relation","name","birth","job","address"]])
-        t = Table(rows, colWidths=[2.2*cm, 3.3*cm, 3.0*cm, 3.3*cm, 3.2*cm], repeatRows=1)
+        story.append(PageBreak()); story.append(Paragraph(escape(labels["relatives"]), heading))
+        rows = [[Paragraph(f"<b>{escape(x)}</b>", body) for x in labels["table"]]]
+        for rel in rels:
+            rows.append([Paragraph(escape(str(rel.get(k, "") or "—")), body) for k in ["relation","name","birth","job","address"]])
+        t = Table(rows, colWidths=[2.2*cm,3.3*cm,3.0*cm,3.3*cm,3.2*cm], repeatRows=1)
         t.setStyle(TableStyle([("GRID",(0,0),(-1,-1),0.4,colors.grey),("BACKGROUND",(0,0),(-1,0),colors.HexColor("#D9EAD3")),("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),4),("RIGHTPADDING",(0,0),(-1,-1),4)]))
         story.append(t)
-    pdf.build(story)
-    return out.getvalue()
+    pdf.build(story); return out.getvalue()
 
 @app.post("/api/generate")
 async def generate(payload: str = Form(...), photo: UploadFile | None = File(None), init_data: str = Form("")):
@@ -198,7 +178,7 @@ async def generate(payload: str = Form(...), photo: UploadFile | None = File(Non
         data = json.loads(payload)
     except Exception:
         raise HTTPException(400, "Ma'lumotlar formati noto'g'ri.")
-    if not data.get("fio", "").strip():
+    if not str(data.get("fio", "")).strip():
         raise HTTPException(400, "F.I.O. kiritilishi shart.")
     photo_bytes = await photo.read() if photo else None
     docx_bytes = make_docx(data, photo_bytes)
