@@ -178,8 +178,14 @@ async def generate(payload: str = Form(...), photo: UploadFile | None = File(Non
         data = json.loads(payload)
     except Exception:
         raise HTTPException(400, "Ma'lumotlar formati noto'g'ri.")
-    if not str(data.get("fio", "")).strip():
-        raise HTTPException(400, "F.I.O. kiritilishi shart.")
+    personal = data.get("personal", {})
+
+if not str(personal.get("fio", "")).strip():
+    raise HTTPException(400, "F.I.O. kiritilishi shart.")
+
+data.update(personal)
+data["work"] = data.get("work", [])
+data["relatives"] = data.get("relatives", [])
     photo_bytes = await photo.read() if photo else None
     docx_bytes = make_docx(data, photo_bytes)
     pdf_bytes = make_pdf(data, photo_bytes)
