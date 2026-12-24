@@ -251,6 +251,7 @@ def remove_download_file(path):
         pass
 
 
+
 @app.get("/api/download/{token}")
 async def download_file(token: str):
     if not token or not all(c.isalnum() or c in "_-" for c in token):
@@ -259,8 +260,8 @@ async def download_file(token: str):
     file_path = DOWNLOAD_DIR / f"{token}.zip"
 
     print("DOWNLOAD REQUEST:", token)
-print("DOWNLOAD PATH:", file_path)
-print("DOWNLOAD EXISTS:", file_path.is_file())
+    print("DOWNLOAD PATH:", file_path)
+    print("DOWNLOAD EXISTS:", file_path.is_file())
 
     if not file_path.is_file():
         raise HTTPException(404, "ZIP fayl topilmadi yoki havola eskirgan.")
@@ -271,6 +272,7 @@ print("DOWNLOAD EXISTS:", file_path.is_file())
         filename="HujjatMaker_hujjatlar.zip",
         background=BackgroundTask(remove_download_file, str(file_path))
     )
+
 
 
 @app.get("/health")
