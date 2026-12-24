@@ -32,7 +32,9 @@ app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 REQUIRE_TELEGRAM_AUTH = os.getenv("REQUIRE_TELEGRAM_AUTH", "true").lower() == "true"
-DOWNLOADS = {}
+
+DOWNLOAD_DIR = Path(tempfile.gettempdir()) / "hujjatmaker_downloads"
+DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 def verify_init_data(init_data: str):
     if not BOT_TOKEN:
@@ -181,6 +183,7 @@ def make_pdf(data, photo_bytes):
 
 
 
+
 @app.post("/api/generate")
 async def generate(
     payload: str = Form(...),
@@ -203,7 +206,6 @@ async def generate(
     data["work"] = data.get("work", [])
     data["relatives"] = data.get("relatives", [])
 
-    # Qarindoshlik maydoni nomini moslashtirish
     for rel in data["relatives"]:
         if "relation" not in rel and "relationship" in rel:
             rel["relation"] = rel["relationship"]
@@ -221,34 +223,16 @@ async def generate(
         if c.isalnum() or c in " _-"
     ).strip().replace(" ", "_") or "malumotnoma"
 
-    # ZIP fayl yaratish
     mem = io.BytesIO()
     with zipfile.ZipFile(mem, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{safe}.docx", docx_bytes)
         z.writestr(f"{safe}.pdf", pdf_bytes)
 
-    # ZIP faylni serverda vaqtincha saqlash
-    mem.seek(0)
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".zip") as tmp:
-        tmp.write(mem.read())
-        file_path = tmp.name
-
-    # Eski, muddati o'tgan havolalarni tozalash
-    now = time.time()
-    for old_token, item in list(DOWNLOADS.items()):
-        if now - item["created"] > 3600:
-            try:
-                os.remove(item["path"])
-            except OSError:
-                pass
-            DOWNLOADS.pop(old_token, None)
-
-    # Yangi yuklab olish havolasi
     token = secrets.token_urlsafe(24)
-    DOWNLOADS[token] = {
-        "path": file_path,
-        "created": now
-    }
+    file_path = DOWNLOAD_DIR / f"{token}.zip"
+
+    with open(file_path, "wb") as f:
+        f.write(mem.getvalue())
 
     return JSONResponse({
         "download_url": f"/api/download/{token}",
@@ -265,20 +249,24 @@ def remove_download_file(path):
 
 @app.get("/api/download/{token}")
 async def download_file(token: str):
-    item = DOWNLOADS.pop(token, None)
+    if not token or not all(c.isalnum() or c in "_-" for c in token):
+        raise HTTPException(404, "Noto'g'ri yuklab olish havolasi.")
 
-    if not item:
-        raise HTTPException(404, "Yuklab olish havolasi eskirgan yoki noto'g'ri.")
+    file_path = DOWNLOAD_DIR / f"{token}.zip"
+
+    if not file_path.is_file():
+        raise HTTPException(404, "ZIP fayl topilmadi yoki havola eskirgan.")
 
     return FileResponse(
-        path=item["path"],
+        path=str(file_path),
         media_type="application/zip",
         filename="HujjatMaker_hujjatlar.zip",
-        background=BackgroundTask(remove_download_file, item["path"])
+        background=BackgroundTask(remove_download_file, str(file_path))
     )
 
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
 
