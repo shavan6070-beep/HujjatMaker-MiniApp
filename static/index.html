@@ -1,60 +1,1027 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HujjatMaker</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root{--bg:var(--tg-theme-bg-color,#f4f6f8);--text:var(--tg-theme-text-color,#18212b);--muted:var(--tg-theme-hint-color,#78838f);--card:var(--tg-theme-secondary-bg-color,#fff);--accent:var(--tg-theme-button-color,#16834a)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,sans-serif}.wrap{max-width:720px;margin:auto;padding:18px 15px 38px}.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}.logo{width:42px;height:42px;border-radius:13px;background:#16834a;color:#fff;display:grid;place-items:center;font-size:21px;font-weight:800}.brand b{font-size:18px}.sub{color:var(--muted);font-size:12px}.langrow{display:flex;align-items:center;gap:10px;margin:10px 0}.langrow label{margin:0}.langrow select{max-width:230px;padding:9px;border:1px solid #d8dfdc;border-radius:10px;background:var(--card);color:var(--text);font:inherit}.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #00000008}.progress{height:5px;background:#dce3df;border-radius:9px;overflow:hidden;margin:10px 0 18px}.bar{height:100%;background:#16834a;width:20%;transition:.2s}.step{color:var(--muted);font-size:12px}.h{font-size:20px;font-weight:750;margin:0 0 5px}.hint{font-size:13px;color:var(--muted);margin:0 0 15px}label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}input,textarea{width:100%;padding:12px;border:1px solid #d8dfdc;border-radius:10px;background:var(--bg);color:var(--text);font:inherit;outline:none}textarea{min-height:72px;resize:vertical}.actions{display:flex;gap:9px;margin-top:16px}.btn{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--accent);color:var(--tg-theme-button-text-color,#fff);flex:1}.secondary{background:#e8eeeb;color:#244333}.item{border:1px solid #dce3df;border-radius:12px;padding:12px;margin:10px 0}.itemhead{display:flex;justify-content:space-between;align-items:center;font-weight:700}.remove{border:0;background:transparent;color:#bd3434;font-size:13px}.hidden{display:none!important}.small{font-size:12px;color:var(--muted)}.photo{border:1px dashed #9aa9a0;padding:15px;border-radius:12px;text-align:center}.notice{background:#fff6dc;color:#604b12;padding:12px;border-radius:11px;font-size:13px;line-height:1.45}.done{font-size:14px;line-height:1.5}a.download{display:inline-block;margin-top:12px;text-decoration:none}
-</style></head>
-<body><main class="wrap">
-<div class="brand"><div class="logo">H</div><div><b>HujjatMaker</b><div class="sub" id="brandSub">Ma’lumotnoma yaratish</div></div></div>
-<div class="langrow"><label for="language" id="languageLabel">Tilni tanlang</label><select id="language"><option value="uz">🇺🇿 O‘zbekcha (lotin)</option><option value="uzc" selected>🇺🇿 Ўзбекча (кирилл)</option><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option></select></div>
-<div class="notice" id="notice"></div>
-<div class="progress"><div class="bar" id="bar"></div></div><div class="step" id="stepLabel"></div>
-<section id="s1" class="card"><h2 class="h" id="personalTitle"></h2><p class="hint" id="personalHint"></p><div id="personalFields"></div></section>
-<section id="s2" class="card hidden"><h2 class="h" id="workTitle"></h2><p class="hint" id="workHint"></p><div id="workList"></div><button class="btn secondary" id="addWorkBtn" onclick="addWork()"></button></section>
-<section id="s3" class="card hidden"><h2 class="h" id="relTitle"></h2><p class="hint" id="relHint"></p><div id="relList"></div><button class="btn secondary" id="addRelBtn" onclick="addRel()"></button></section>
-<section id="s4" class="card hidden"><h2 class="h" id="photoTitle"></h2><p class="hint" id="photoHint"></p><div class="photo"><input type="file" id="photo" accept="image/*"><div class="small" id="photoName"></div></div><div style="margin-top:15px"><label id="checkLabel"></label><p class="small" id="checkHint"></p></div></section>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HujjatMaker</title>
 
-<section id="s5" class="card hidden">
-  <h2 class="h" id="reviewTitle"></h2>
-  <div id="summary" class="done"></div>
-  <div class="actions">
-    <button class="btn primary" id="generateBtn" onclick="generate()"></button>
-  </div>
-  <p class="small" id="status" aria-live="polite"></p>
-  <a id="downloadLink"
-     class="btn secondary download hidden"
-     download="HujjatMaker_hujjatlar.zip"></a>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 16px;
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #202938;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 15px 0;
+}
+
+header h1 {
+    margin: 0;
+    color: #1769aa;
+    font-size: 27px;
+}
+
+header p {
+    color: #687386;
+    margin-top: 6px;
+}
+
+.card {
+    background: white;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+}
+
+h2 {
+    font-size: 19px;
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 13px 0 6px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5dce5;
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+}
+
+textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+button {
+    border: none;
+    padding: 13px 17px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.primary {
+    background: #1769aa;
+    color: white;
+}
+
+.secondary {
+    background: #e9eef5;
+    color: #263445;
+}
+
+.danger {
+    background: #ffe8e8;
+    color: #b42318;
+}
+
+.navigation {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.navigation button {
+    flex: 1;
+}
+
+.step {
+    display: none;
+}
+
+.step.active {
+    display: block;
+}
+
+.progress {
+    height: 7px;
+    background: #e2e7ee;
+    border-radius: 10px;
+    margin: 12px 0 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 20%;
+    background: #1769aa;
+    transition: width .2s;
+}
+
+.notice {
+    background: #fff8e5;
+    color: #765300;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+
+.item-card {
+    border: 1px solid #e0e5ec;
+    border-radius: 10px;
+    padding: 13px;
+    margin: 12px 0;
+}
+
+.item-card h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+}
+
+.photo-preview {
+    display: block;
+    max-width: 150px;
+    max-height: 200px;
+    margin: 12px auto;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+#status {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 8px;
+    display: none;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#status.error {
+    display: block;
+    background: #ffe8e8;
+    color: #a32121;
+}
+
+#status.success {
+    display: block;
+    background: #e7f8ed;
+    color: #176b35;
+}
+
+#downloadLink {
+    display: none;
+    margin-top: 12px;
+    padding: 13px;
+    text-align: center;
+    background: #e7f8ed;
+    color: #176b35;
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.small {
+    color: #687386;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.summary-row {
+    padding: 9px 0;
+    border-bottom: 1px solid #edf0f4;
+    overflow-wrap: anywhere;
+}
+
+.summary-row strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+@media(max-width: 400px) {
+    body {
+        padding: 10px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>HujjatMaker</h1>
+    <p id="brandSub">Hujjatlarni oson yaratish</p>
+</header>
+
+<div class="card">
+    <label id="languageLabel" for="language">Tilni tanlang</label>
+    <select id="language">
+        <option value="uz">O‘zbekcha (lotin)</option>
+        <option value="uzc">Ўзбекча (кирилл)</option>
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+    </select>
+</div>
+
+<div class="notice" id="notice">
+    Hujjatning to‘g‘ri shakllanishi siz kiritgan ma’lumotlarning
+    aniqligiga bog‘liq. Ma’lumotlarni tekshirib kiriting.
+</div>
+
+<div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<!-- 1. SHAXSIY MA'LUMOTLAR -->
+<section class="step active" id="step1">
+<div class="card">
+
+<h2 id="personalTitle">1. Shaxsiy ma’lumotlar</h2>
+<p class="small" id="personalHint">Barcha kerakli ma’lumotlarni kiriting.</p>
+
+<div id="personalFields"></div>
+
+</div>
 </section>
 
-<div class="actions"><button class="btn secondary hidden" id="back" onclick="move(-1)"></button><button class="btn primary" id="next" onclick="move(1)"></button></div>
-</main>
+<!-- 2. MEHNAT FAOLIYATI -->
+<section class="step" id="step2">
+<div class="card">
+
+<h2 id="workTitle">2. Mehnat faoliyati</h2>
+<p class="small" id="workHint">Ish joylaringizni ketma-ket kiriting.</p>
+
+<div id="workList"></div>
+
+<button type="button" class="secondary" id="addWorkBtn">
++ Ish joyi qo‘shish
+</button>
+
+</div>
+</section>
+
+<!-- 3. QARINDOSHLAR -->
+<section class="step" id="step3">
+<div class="card">
+
+<h2 id="relTitle">3. Yaqin qarindoshlar haqida ma’lumot</h2>
+<p class="small" id="relHint">Har bir qarindoshni alohida kiriting.</p>
+
+<div id="relList"></div>
+
+<button type="button" class="secondary" id="addRelBtn">
++ Qarindosh qo‘shish
+</button>
+
+</div>
+</section>
+
+<!-- 4. RASM -->
+<section class="step" id="step4">
+<div class="card">
+
+<h2 id="photoTitle">4. 3×4 rasm</h2>
+<p class="small" id="photoHint">
+3×4 formatdagi rasmingizni yuklang.
+</p>
+
+<label id="photoLabel" for="photo">Rasmni tanlang</label>
+<input type="file" id="photo" accept="image/*">
+
+<p class="small" id="photoName">Rasm tanlanmagan</p>
+
+<img id="photoPreview" class="photo-preview" style="display:none">
+
+</div>
+</section>
+
+<!-- 5. TEKSHIRISH -->
+<section class="step" id="step5">
+<div class="card">
+
+<h2 id="reviewTitle">5. Ma’lumotlarni tekshirish</h2>
+
+<div id="summary"></div>
+
+<label style="display:flex;align-items:center;gap:9px">
+    <input type="checkbox" id="confirm" style="width:auto">
+    <span id="checkLabel">Ma’lumotlarim to‘g‘ri ekanligini tasdiqlayman.</span>
+</label>
+
+<p class="small" id="checkHint">
+Yaratish tugmasini bosishdan oldin barcha ma’lumotlarni tekshiring.
+</p>
+
+<button type="button" class="primary" id="generateBtn" style="width:100%">
+Word + PDF yaratish
+</button>
+
+<div id="status"></div>
+
+<a id="downloadLink" href="#" download="HujjatMaker_hujjatlar.zip">
+ZIP faylni yuklab olish
+</a>
+
+</div>
+</section>
+
+<div class="navigation">
+    <button type="button" class="secondary" id="back">Orqaga</button>
+    <button type="button" class="primary" id="next">Keyingi</button>
+</div>
+
+</div>
+
 <script>
-const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();}
-let page=1,works=[],relatives=[],currentLang='uzc',downloadUrl=null;
-const fields=['fio','birth_date','birth_place','nationality','education','graduated','specialty','degree','academic_title','languages','party','awards','military_rank','elected'];
-const T={
-uz:{brand:'Ma’lumotnoma yaratish',language:'Tilni tanlang',notice:'Hujjat siz kiritgan ma’lumotlar asosida tayyorlanadi. Ma’lumotlarni to‘liq va xatosiz kiriting. Surat 3×4 sm bo‘lishi tavsiya etiladi.',steps:['Shaxsiy ma’lumotlar','Mehnat faoliyati','Yaqin qarindoshlar','3×4 rasm','Tekshirish va yaratish'],personalHint:'Ma’lumotlarni hujjatda ko‘rsatilishi kerak bo‘lgan shaklda kiriting.',labels:['Familiyasi, ismi va otasining ismi','Tug‘ilgan sana','Tug‘ilgan joyi','Millati','Ma’lumoti','Tamomlagan','Ma’lumoti bo‘yicha mutaxassisligi','Ilmiy darajasi','Ilmiy unvoni','Qaysi chet tillarini biladi','Partiyaviyligi','Davlat mukofotlari bilan taqdirlanganmi (qaysi)','Harbiy (maxsus) unvoni','Xalq deputatlari Kengashi deputatimi yoki boshqa saylanadigan organ a’zosimi (to‘liq ko‘rsating)'],fioPlaceholder:'Familiyasi, ismi va otasining ismi',datePlaceholder:'Masalan: 15.04.1998',workTitle:'Mehnat faoliyati',workHint:'Har bir ish joyini alohida qo‘shing. Eng so‘nggi ish joyidan boshlang.',addWork:'+ Ish joyini qo‘shish',period:'Sana / davr',position:'Ish joyi va lavozimi',periodPlaceholder:'2020-yil 09-yanvardan',positionPlaceholder:'Tashkilot nomi va lavozimi',remove:'O‘chirish',relTitle:'Yaqin qarindoshlar',relHint:'Har bir qarindosh uchun beshta maydonni alohida to‘ldiring.',addRel:'+ Qarindosh qo‘shish',relation:'Qarindoshligi',name:'Familiyasi, ismi va otasining ismi',birth:'Tug‘ilgan yili va joyi',job:'Ish joyi va lavozimi',address:'Turar joyi',relationPlaceholder:'Otasi',photoTitle:'3×4 rasm',photoHint:'Rasm hujjatga 3×4 sm o‘lchamda joylanadi.',noPhoto:'Rasm tanlanmagan',checkLabel:'Hujjatni tekshirish',checkHint:'Keyingi bosqichda ma’lumotlarni tekshirib, Word va PDF fayllarini yaratasiz.',reviewTitle:'Tekshirish va yaratish',generate:'Word + PDF yaratish',back:'Orqaga',next:'Davom etish',required:'F.I.O. maydonini to‘ldiring.',summaryFio:'F.I.O.',summaryWork:'Mehnat faoliyati',summaryRel:'Yaqin qarindoshlar',summaryPhoto:'Rasm',entries:'ta yozuv',people:'nafar',selected:'Tanlangan',notSelected:'Tanlanmagan',summaryHint:'Yaratishdan oldin ma’lumotlarni tekshiring. Hujjatlar ZIP arxivda yuklanadi.',working:'Hujjatlar tayyorlanmoqda...',ready:'Tayyor! Word va PDF fayllari tayyorlandi.',download:'ZIP faylni yuklab olish',unknown:'Noma’lum xatolik',error:'Xatolik'},
-uzc:{brand:'Маълумотнома яратиш',language:'Тилни танланг',notice:'Ҳужжат сиз киритган маълумотлар асосида тайёрланади. Маълумотларни тўлиқ ва хатосиз киритинг. Сурат 3×4 см бўлиши тавсия этилади.',steps:['Шахсий маълумотлар','Меҳнат фаолияти','Яқин қариндошлар','3×4 расм','Текшириш ва яратиш'],personalHint:'Маълумотларни ҳужжатда кўрсатилиши керак бўлган шаклда киритинг.',labels:['Фамилияси, исми ва отасининг исми','Туғилган сана','Туғилган жойи','Миллати','Маълумоти','Тамомлаган','Маълумоти бўйича мутахассислиги','Илмий даражаси','Илмий унвони','Қайси чет тилларини билади','Партиявийлиги','Давлат мукофотлари билан тақдирланганми (қандай)','Ҳарбий (махсус) унвони','Халқ депутатлари Кенгаши депутатими ёки бошқа сайланадиган орган аъзосими (тўлиқ кўрсатинг)'],fioPlaceholder:'Фамилияси, исми ва отасининг исми',datePlaceholder:'Масалан: 15.04.1998',workTitle:'Меҳнат фаолияти',workHint:'Ҳар бир иш жойини алоҳида қўшинг. Энг сўнгги иш жойидан бошланг.',addWork:'+ Иш жойини қўшиш',period:'Сана / давр',position:'Иш жойи ва лавозими',periodPlaceholder:'2020-йил 09-январдан',positionPlaceholder:'Ташкилот номи ва лавозими',remove:'Ўчириш',relTitle:'Яқин қариндошлар',relHint:'Ҳар бир қариндош учун бешта майдонни алоҳида тўлдиринг.',addRel:'+ Қариндош қўшиш',relation:'Қариндошлиги',name:'Фамилияси, исми ва отасининг исми',birth:'Туғилган йили ва жойи',job:'Иш жойи ва лавозими',address:'Турар жойи',relationPlaceholder:'Отаси',photoTitle:'3×4 расм',photoHint:'Расм ҳужжатга 3×4 см ўлчамда жойланади.',noPhoto:'Расм танланмаган',checkLabel:'Ҳужжатни текшириш',checkHint:'Кейинги босқичда маълумотларни текшириб, Word ва PDF файлларини яратасиз.',reviewTitle:'Текшириш ва яратиш',generate:'Word + PDF яратиш',back:'Орқага',next:'Давом этиш',required:'Ф.И.О. майдонини тўлдиринг.',summaryFio:'Ф.И.О.',summaryWork:'Меҳнат фаолияти',summaryRel:'Яқин қариндошлар',summaryPhoto:'Расм',entries:'та ёзув',people:'нафар',selected:'Танланган',notSelected:'Танланмаган',summaryHint:'Яратишдан олдин маълумотларни текширинг. Ҳужжатлар ZIP архивда юкланади.',working:'Ҳужжатлар тайёрланмоқда...',ready:'Тайёр! Word ва PDF файллари тайёрланди.',download:'ZIP файлни юклаб олиш',unknown:'Номаълум хатолик',error:'Хатолик'},
-ru:{brand:'Создание справки',language:'Выберите язык',notice:'Документ будет подготовлен на основании введённых вами данных. Заполняйте поля полностью и без ошибок. Рекомендуемый размер фото — 3×4 см.',steps:['Личные данные','Трудовая деятельность','Близкие родственники','Фото 3×4','Проверка и создание'],personalHint:'Введите данные в том виде, в котором они должны быть указаны в документе.',labels:['Фамилия, имя и отчество','Дата рождения','Место рождения','Национальность','Образование','Окончил(а)','Специальность по образованию','Учёная степень','Учёное звание','Какими иностранными языками владеет','Партийность','Государственные награды (какие)','Воинское (специальное) звание','Является ли депутатом Кенгаша народных депутатов или членом другого выборного органа (указать полностью)'],fioPlaceholder:'Фамилия, имя и отчество',datePlaceholder:'Например: 15.04.1998',workTitle:'Трудовая деятельность',workHint:'Добавляйте каждое место работы отдельно. Начните с последнего места работы.',addWork:'+ Добавить место работы',period:'Дата / период',position:'Место работы и должность',periodPlaceholder:'С 09 января 2020 года',positionPlaceholder:'Название организации и должность',remove:'Удалить',relTitle:'Близкие родственники',relHint:'Заполните отдельно пять полей для каждого родственника.',addRel:'+ Добавить родственника',relation:'Степень родства',name:'Фамилия, имя и отчество',birth:'Год и место рождения',job:'Место работы и должность',address:'Место жительства',relationPlaceholder:'Отец',photoTitle:'Фото 3×4',photoHint:'Фотография будет размещена в документе размером 3×4 см.',noPhoto:'Фото не выбрано',checkLabel:'Проверка документа',checkHint:'На следующем этапе проверьте данные и создайте файлы Word и PDF.',reviewTitle:'Проверка и создание',generate:'Создать Word + PDF',back:'Назад',next:'Продолжить',required:'Заполните поле Ф.И.О.',summaryFio:'Ф.И.О.',summaryWork:'Трудовая деятельность',summaryRel:'Близкие родственники',summaryPhoto:'Фото',entries:'записей',people:'чел.',selected:'Выбрано',notSelected:'Не выбрано',summaryHint:'Проверьте данные перед созданием. Документы будут загружены в ZIP-архиве.',working:'Документы создаются...',ready:'Готово! Файлы Word и PDF подготовлены.',download:'Скачать ZIP-файл',unknown:'Неизвестная ошибка',error:'Ошибка'},
-en:{brand:'Create a reference document',language:'Choose language',notice:'The document will be prepared using the information you enter. Please complete all fields accurately. A 3×4 cm photo is recommended.',steps:['Personal information','Employment history','Close relatives','3×4 photo','Review and create'],personalHint:'Enter the information exactly as it should appear in the document.',labels:['Full name','Date of birth','Place of birth','Nationality','Education','Graduated from','Specialty','Academic degree','Academic title','Foreign languages','Party affiliation','State awards (which ones)','Military (special) rank','Is the person a member of a local council or another elected body? (specify fully)'],fioPlaceholder:'Full name',datePlaceholder:'For example: 15 Apr 1998',workTitle:'Employment history',workHint:'Add each workplace separately. Start with the most recent position.',addWork:'+ Add workplace',period:'Date / period',position:'Workplace and position',periodPlaceholder:'Since 9 January 2020',positionPlaceholder:'Organization name and position',remove:'Remove',relTitle:'Close relatives',relHint:'Complete the five fields separately for each relative.',addRel:'+ Add relative',relation:'Relationship',name:'Full name',birth:'Year and place of birth',job:'Workplace and position',address:'Home address',relationPlaceholder:'Father',photoTitle:'3×4 photo',photoHint:'The photo will be placed in the document at 3×4 cm.',noPhoto:'No photo selected',checkLabel:'Review document',checkHint:'On the next step, review the information and create Word and PDF files.',reviewTitle:'Review and create',generate:'Create Word + PDF',back:'Back',next:'Continue',required:'Please enter the full name.',summaryFio:'Full name',summaryWork:'Employment history',summaryRel:'Close relatives',summaryPhoto:'Photo',entries:'entries',people:'people',selected:'Selected',notSelected:'Not selected',summaryHint:'Review the information before creating the files. Documents will be downloaded in a ZIP archive.',working:'Preparing documents...',ready:'Done! Word and PDF files are ready.',download:'Download ZIP file',unknown:'Unknown error',error:'Error'}
+const tg = window.Telegram?.WebApp;
+if (tg) {
+    tg.ready();
+    tg.expand();
+}
+
+let currentLang = "uz";
+let page = 1;
+
+let workItems = [];
+let relatives = [];
+
+const T = {
+uz: {
+    brand:"Hujjatlarni oson yaratish",
+    language:"Tilni tanlang",
+    notice:"Hujjatning to‘g‘ri shakllanishi siz kiritgan ma’lumotlarning aniqligiga bog‘liq. Ma’lumotlarni tekshirib kiriting.",
+    steps:["Shaxsiy ma’lumotlar","Mehnat faoliyati","Yaqin qarindoshlar","3×4 rasm","Tekshirish"],
+    personalHint:"Barcha kerakli ma’lumotlarni kiriting.",
+    workTitle:"2. Mehnat faoliyati",
+    workHint:"Ish joylaringizni ketma-ket kiriting.",
+    addWork:"+ Ish joyi qo‘shish",
+    relTitle:"3. Yaqin qarindoshlar haqida ma’lumot",
+    relHint:"Har bir qarindoshni alohida kiriting.",
+    addRel:"+ Qarindosh qo‘shish",
+    photoTitle:"4. 3×4 rasm",
+    photoHint:"3×4 formatdagi rasmingizni yuklang.",
+    photoLabel:"Rasmni tanlang",
+    noPhoto:"Rasm tanlanmagan",
+    reviewTitle:"5. Ma’lumotlarni tekshirish",
+    checkLabel:"Ma’lumotlarim to‘g‘ri ekanligini tasdiqlayman.",
+    checkHint:"Yaratish tugmasini bosishdan oldin barcha ma’lumotlarni tekshiring.",
+    generate:"Word + PDF yaratish",
+    back:"Orqaga",
+    next:"Keyingi",
+    download:"ZIP faylni yuklab olish",
+    remove:"O‘chirish",
+    workDate:"Ish davri",
+    workPlace:"Ish joyi",
+    workPosition:"Lavozimi",
+    relType:"Qarindoshligi",
+    relName:"Familiyasi, ismi va otasining ismi",
+    relBirth:"Tug‘ilgan joyi va yili",
+    relJob:"Ish joyi va lavozimi",
+    relAddress:"Turar joyi",
+    fields:[
+        ["fio","F.I.O."],
+        ["birth_date","Tug‘ilgan yili"],
+        ["birth_place","Tug‘ilgan joyi"],
+        ["nationality","Millati"],
+        ["education","Ma’lumoti"],
+        ["graduated","Tamomlagan ta’lim muassasasi"],
+        ["specialty","Mutaxassisligi"],
+        ["degree","Ilmiy darajasi"],
+        ["academic_title","Ilmiy unvoni"],
+        ["languages","Qaysi chet tillarini biladi"],
+        ["party","Partiyaviyligi"],
+        ["awards","Davlat mukofotlari"],
+        ["military_rank","Harbiy (maxsus) unvoni"],
+        ["elected","Saylangan organlari"]
+    ],
+    required:"Iltimos, F.I.O. maydonini to‘ldiring.",
+    confirmError:"Davom etish uchun ma’lumotlaringizni tasdiqlang.",
+    error:"Xatolik yuz berdi: ",
+    loading:"Hujjatlar tayyorlanmoqda. Iltimos, kuting...",
+    success:"Hujjatlar tayyorlandi. ZIP faylni yuklab olishingiz mumkin.",
+    telegramError:"Mini App'ni Telegram orqali oching."
+},
+
+uzc: {
+    brand:"Ҳужжатларни осон яратиш",
+    language:"Тилни танланг",
+    notice:"Ҳужжатнинг тўғри шаклланиши сиз киритган маълумотларнинг аниқлигига боғлиқ. Маълумотларни текшириб киритинг.",
+    steps:["Шахсий маълумотлар","Меҳнат фаолияти","Яқин қариндошлар","3×4 расм","Текшириш"],
+    personalHint:"Барча керакли маълумотларни киритинг.",
+    workTitle:"2. Меҳнат фаолияти",
+    workHint:"Иш жойларингизни кетма-кет киритинг.",
+    addWork:"+ Иш жойи қўшиш",
+    relTitle:"3. Яқин қариндошлар ҳақида маълумот",
+    relHint:"Ҳар бир қариндошни алоҳида киритинг.",
+    addRel:"+ Қариндош қўшиш",
+    photoTitle:"4. 3×4 расм",
+    photoHint:"3×4 форматдаги расмингизни юкланг.",
+    photoLabel:"Расмни танланг",
+    noPhoto:"Расм танланмаган",
+    reviewTitle:"5. Маълумотларни текшириш",
+    checkLabel:"Маълумотларим тўғри эканлигини тасдиқлайман.",
+    checkHint:"Яратиш тугмасини босишдан олдин барча маълумотларни текширинг.",
+    generate:"Word + PDF яратиш",
+    back:"Орқага",
+    next:"Кейинги",
+    download:"ZIP файлни юклаб олиш",
+    remove:"Ўчириш",
+    workDate:"Иш даври",
+    workPlace:"Иш жойи",
+    workPosition:"Лавозими",
+    relType:"Қариндошлиги",
+    relName:"Фамилияси, исми ва отасининг исми",
+    relBirth:"Туғилган жойи ва йили",
+    relJob:"Иш жойи ва лавозими",
+    relAddress:"Турар жойи",
+    fields:[
+        ["fio","Ф.И.О."],
+        ["birth_date","Туғилган йили"],
+        ["birth_place","Туғилган жойи"],
+        ["nationality","Миллати"],
+        ["education","Маълумоти"],
+        ["graduated","Тамомлаган таълим муассасаси"],
+        ["specialty","Мутахассислиги"],
+        ["degree","Илмий даражаси"],
+        ["academic_title","Илмий унвони"],
+        ["languages","Қайси чет тилларини билади"],
+        ["party","Партиявийлиги"],
+        ["awards","Давлат мукофотлари"],
+        ["military_rank","Ҳарбий (махсус) унвони"],
+        ["elected","Сайланган органлари"]
+    ],
+    required:"Илтимос, Ф.И.О. майдонини тўлдиринг.",
+    confirmError:"Давом этиш учун маълумотларингизни тасдиқланг.",
+    error:"Хатолик юз берди: ",
+    loading:"Ҳужжатлар тайёрланмоқда. Илтимос, кутинг...",
+    success:"Ҳужжатлар тайёрланди. ZIP файлни юклаб олишингиз мумкин.",
+    telegramError:"Mini App'ни Telegram орқали очинг."
+},
+
+ru: {
+    brand:"Создание документов",
+    language:"Выберите язык",
+    notice:"Правильность документа зависит от точности введённых вами данных. Проверьте информацию перед отправкой.",
+    steps:["Личные данные","Трудовая деятельность","Близкие родственники","Фото 3×4","Проверка"],
+    personalHint:"Заполните необходимые данные.",
+    workTitle:"2. Трудовая деятельность",
+    workHint:"Добавьте места работы по порядку.",
+    addWork:"+ Добавить место работы",
+    relTitle:"3. Информация о близких родственниках",
+    relHint:"Добавляйте каждого родственника отдельно.",
+    addRel:"+ Добавить родственника",
+    photoTitle:"4. Фото 3×4",
+    photoHint:"Загрузите фотографию формата 3×4.",
+    photoLabel:"Выбрать фото",
+    noPhoto:"Фото не выбрано",
+    reviewTitle:"5. Проверка данных",
+    checkLabel:"Подтверждаю правильность введённых данных.",
+    checkHint:"Перед созданием документа проверьте всю информацию.",
+    generate:"Создать Word + PDF",
+    back:"Назад",
+    next:"Далее",
+    download:"Скачать ZIP-файл",
+    remove:"Удалить",
+    workDate:"Период работы",
+    workPlace:"Место работы",
+    workPosition:"Должность",
+    relType:"Степень родства",
+    relName:"Фамилия, имя и отчество",
+    relBirth:"Место и год рождения",
+    relJob:"Место работы и должность",
+    relAddress:"Место проживания",
+    fields:[
+        ["fio","Ф.И.О."],
+        ["birth_date","Год рождения"],
+        ["birth_place","Место рождения"],
+        ["nationality","Национальность"],
+        ["education","Образование"],
+        ["graduated","Оконченное учебное заведение"],
+        ["specialty","Специальность"],
+        ["degree","Учёная степень"],
+        ["academic_title","Учёное звание"],
+        ["languages","Какими иностранными языками владеет"],
+        ["party","Партийность"],
+        ["awards","Государственные награды"],
+        ["military_rank","Воинское (специальное) звание"],
+        ["elected","Избираемые органы"]
+    ],
+    required:"Пожалуйста, заполните поле Ф.И.О.",
+    confirmError:"Подтвердите правильность данных.",
+    error:"Произошла ошибка: ",
+    loading:"Документы создаются. Пожалуйста, подождите...",
+    success:"Документы готовы. Вы можете скачать ZIP-файл.",
+    telegramError:"Откройте Mini App через Telegram."
+},
+
+en: {
+    brand:"Easy document creation",
+    language:"Select language",
+    notice:"The accuracy of the document depends on the information you enter. Please check your details.",
+    steps:["Personal information","Employment history","Close relatives","3×4 photo","Review"],
+    personalHint:"Enter the required information.",
+    workTitle:"2. Employment history",
+    workHint:"Add your workplaces in chronological order.",
+    addWork:"+ Add workplace",
+    relTitle:"3. Close relatives",
+    relHint:"Add each relative separately.",
+    addRel:"+ Add relative",
+    photoTitle:"4. 3×4 photo",
+    photoHint:"Upload your 3×4 photograph.",
+    photoLabel:"Choose photo",
+    noPhoto:"No photo selected",
+    reviewTitle:"5. Review information",
+    checkLabel:"I confirm that my information is correct.",
+    checkHint:"Review all information before creating the documents.",
+    generate:"Create Word + PDF",
+    back:"Back",
+    next:"Next",
+    download:"Download ZIP file",
+    remove:"Remove",
+    workDate:"Employment period",
+    workPlace:"Workplace",
+    workPosition:"Position",
+    relType:"Relationship",
+    relName:"Full name",
+    relBirth:"Place and year of birth",
+    relJob:"Workplace and position",
+    relAddress:"Residential address",
+    fields:[
+        ["fio","Full name"],
+        ["birth_date","Year of birth"],
+        ["birth_place","Place of birth"],
+        ["nationality","Nationality"],
+        ["education","Education"],
+        ["graduated","Graduated institution"],
+        ["specialty","Specialty"],
+        ["degree","Academic degree"],
+        ["academic_title","Academic title"],
+        ["languages","Foreign languages"],
+        ["party","Political affiliation"],
+        ["awards","State awards"],
+        ["military_rank","Military (special) rank"],
+        ["elected","Elected bodies"]
+    ],
+    required:"Please enter your full name.",
+    confirmError:"Please confirm that your information is correct.",
+    error:"An error occurred: ",
+    loading:"Creating documents. Please wait...",
+    success:"Documents are ready. You can download the ZIP file.",
+    telegramError:"Please open the Mini App through Telegram."
+}
 };
-function tr(k){return T[currentLang][k]}
-function renderPersonal(){let box=document.getElementById('personalFields');box.innerHTML='';fields.forEach((key,i)=>{let lab=document.createElement('label');lab.htmlFor=key;lab.textContent=tr('labels')[i]+(key==='fio'?' *':'');let el=(key==='awards'||key==='elected')?document.createElement('textarea'):document.createElement('input');el.id=key;if(key==='fio')el.placeholder=tr('fioPlaceholder');if(key==='birth_date')el.placeholder=tr('datePlaceholder');box.append(lab,el);});}
-function applyLanguage(){let t=T[currentLang];document.documentElement.lang=currentLang==='uzc'?'uz':currentLang;document.getElementById('brandSub').textContent=t.brand;document.getElementById('languageLabel').textContent=t.language;document.getElementById('notice').textContent=t.notice;document.getElementById('personalTitle').textContent=t.steps[0];document.getElementById('personalHint').textContent=t.personalHint;document.getElementById('workTitle').textContent=t.workTitle;document.getElementById('workHint').textContent=t.workHint;document.getElementById('addWorkBtn').textContent=t.addWork;document.getElementById('relTitle').textContent=t.relTitle;document.getElementById('relHint').textContent=t.relHint;document.getElementById('addRelBtn').textContent=t.addRel;document.getElementById('photoTitle').textContent=t.photoTitle;document.getElementById('photoHint').textContent=t.photoHint;document.getElementById('photoName').textContent=document.getElementById('photo').files[0]?.name||t.noPhoto;document.getElementById('checkLabel').textContent=t.checkLabel;document.getElementById('checkHint').textContent=t.checkHint;document.getElementById('reviewTitle').textContent=t.reviewTitle;document.getElementById('generateBtn').textContent=t.generate;document.getElementById('back').textContent=t.back;document.getElementById('next').textContent=t.next;renderPersonal();renderWork();renderRel();renderStep();if(page===5)summary();}
-function val(id){return document.getElementById(id).value.trim()}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function addWork(w={}){works.push(w);renderWork()}
-function renderWork(){let t=T[currentLang];document.getElementById('workList').innerHTML=works.map((w,i)=>`<div class="item"><div class="itemhead">${esc(t.period)} ${i+1}<button class="remove" type="button" onclick="works.splice(${i},1);renderWork()">${esc(t.remove)}</button></div><label>${esc(t.period)}</label><input data-w="${i}" data-k="period" value="${esc(w.period||'')}" placeholder="${esc(t.periodPlaceholder)}"><label>${esc(t.position)}</label><textarea data-w="${i}" data-k="position" placeholder="${esc(t.positionPlaceholder)}">${esc(w.position||'')}</textarea></div>`).join('');document.querySelectorAll('[data-w]').forEach(e=>e.oninput=()=>works[+e.dataset.w][e.dataset.k]=e.value)}
-function addRel(r={}){relatives.push(r);renderRel()}
-function renderRel(){let t=T[currentLang];document.getElementById('relList').innerHTML=relatives.map((r,i)=>`<div class="item"><div class="itemhead">${esc(t.relTitle)} ${i+1}<button class="remove" type="button" onclick="relatives.splice(${i},1);renderRel()">${esc(t.remove)}</button></div><label>${esc(t.relation)}</label><input data-r="${i}" data-k="relation" value="${esc(r.relation||'')}" placeholder="${esc(t.relationPlaceholder)}"><label>${esc(t.name)}</label><input data-r="${i}" data-k="name" value="${esc(r.name||'')}"><label>${esc(t.birth)}</label><input data-r="${i}" data-k="birth" value="${esc(r.birth||'')}"><label>${esc(t.job)}</label><textarea data-r="${i}" data-k="job">${esc(r.job||'')}</textarea><label>${esc(t.address)}</label><textarea data-r="${i}" data-k="address">${esc(r.address||'')}</textarea></div>`).join('');document.querySelectorAll('[data-r]').forEach(e=>e.oninput=()=>relatives[+e.dataset.r][e.dataset.k]=e.value)}
-function collect(){let d={};fields.forEach(k=>d[k]=val(k));d.work=works;d.relatives=relatives;d.language=currentLang;return d}
-function renderStep(){let t=T[currentLang];document.getElementById('stepLabel').textContent=`${page} / 5 — ${t.steps[page-1]}`;document.getElementById('bar').style.width=(page*20)+'%';document.getElementById('back').classList.toggle('hidden',page===1);document.getElementById('next').classList.toggle('hidden',page===5)}
-function move(delta){if(page===1&&!val('fio')){alert(tr('required'));return}page=Math.max(1,Math.min(5,page+delta));for(let i=1;i<=5;i++)document.getElementById('s'+i).classList.toggle('hidden',i!==page);renderStep();if(page===5)summary()}
-function summary(){let t=T[currentLang],d=collect();document.getElementById('summary').innerHTML=`<b>${esc(t.summaryFio)}:</b> ${esc(d.fio)}<br><b>${esc(t.summaryWork)}:</b> ${works.length} ${esc(t.entries)}<br><b>${esc(t.summaryRel)}:</b> ${relatives.length} ${esc(t.people)}<br><b>${esc(t.summaryPhoto)}:</b> ${document.getElementById('photo').files[0]?esc(t.selected):esc(t.notSelected)}<p class="small">${esc(t.summaryHint)}</p>`}
-document.getElementById('language').addEventListener('change',e=>{currentLang=e.target.value;applyLanguage()});document.getElementById('photo').onchange=e=>{document.getElementById('photoName').textContent=e.target.files[0]?.name||tr('noPhoto');if(page===5)summary()};
-async function generate(){let btn=document.getElementById('generateBtn'),status=document.getElementById('status'),link=document.getElementById('downloadLink');btn.disabled=true;link.classList.add('hidden');status.textContent=tr('working');try{let fd=new FormData();fd.append('payload',JSON.stringify(collect()));fd.append('init_data',tg?.initData||'');let f=document.getElementById('photo').files[0];if(f)fd.append('photo',f);let res=await fetch('/api/generate',{method:'POST',body:fd});if(!res.ok){let e=await res.json().catch(()=>({detail:tr('unknown')}));throw new Error(e.detail||tr('unknown'))}let blob=await res.blob();if(downloadUrl)URL.revokeObjectURL(downloadUrl);downloadUrl=URL.createObjectURL(blob);link.href=downloadUrl;link.classList.remove('hidden');status.textContent=tr('ready');}catch(e){status.textContent=tr('error')+': '+e.message}finally{btn.disabled=false}}
-addWork();addRel();applyLanguage();
-</script></body></html>
+
+function el(id) {
+    return document.getElementById(id);
+}
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+function applyLanguage() {
+    const t = T[currentLang];
+
+    document.documentElement.lang =
+        currentLang === "uzc" ? "uz" : currentLang;
+
+    el("brandSub").textContent = t.brand;
+    el("languageLabel").textContent = t.language;
+    el("notice").textContent = t.notice;
+
+    el("personalTitle").textContent = "1. " + t.steps[0];
+    el("personalHint").textContent = t.personalHint;
+
+    el("workTitle").textContent = t.workTitle;
+    el("workHint").textContent = t.workHint;
+    el("addWorkBtn").textContent = t.addWork;
+
+    el("relTitle").textContent = t.relTitle;
+    el("relHint").textContent = t.relHint;
+    el("addRelBtn").textContent = t.addRel;
+
+    el("photoTitle").textContent = t.photoTitle;
+    el("photoHint").textContent = t.photoHint;
+    el("photoLabel").textContent = t.photoLabel;
+
+    el("photoName").textContent =
+        el("photo").files[0]?.name || t.noPhoto;
+
+    el("reviewTitle").textContent = t.reviewTitle;
+    el("checkLabel").textContent = t.checkLabel;
+    el("checkHint").textContent = t.checkHint;
+
+    el("generateBtn").textContent = t.generate;
+    el("downloadLink").textContent = t.download;
+    el("back").textContent = t.back;
+    el("next").textContent = t.next;
+
+    renderPersonal();
+    renderWork();
+    renderRel();
+    renderStep();
+
+    if (page === 5) summary();
+}
+
+function renderPersonal() {
+    const t = T[currentLang];
+
+    el("personalFields").innerHTML = t.fields.map(([key,label]) => `
+        <label for="${key}">${escapeHtml(label)}</label>
+        <textarea id="${key}" data-personal="${key}" rows="2"></textarea>
+    `).join("");
+}
+
+function getPersonal() {
+    const result = {};
+
+    T.uz.fields.forEach(([key]) => {
+        const input = document.querySelector(`[data-personal="${key}"]`);
+        result[key] = input ? input.value.trim() : "";
+    });
+
+    return result;
+}
+
+function renderWork() {
+    const t = T[currentLang];
+
+    el("workList").innerHTML = workItems.map((item,index) => `
+        <div class="item-card">
+            <h3>${escapeHtml(t.workDate)} ${index+1}</h3>
+
+            <label>${escapeHtml(t.workDate)}</label>
+            <input data-work="${index}" data-key="period"
+                value="${escapeHtml(item.period)}"
+                placeholder="2020-yil 09-yanvardan">
+
+            <label>${escapeHtml(t.workPlace)}</label>
+            <input data-work="${index}" data-key="place"
+                value="${escapeHtml(item.place)}">
+
+            <label>${escapeHtml(t.workPosition)}</label>
+            <input data-work="${index}" data-key="position"
+                value="${escapeHtml(item.position)}">
+
+            <button type="button" class="danger"
+                onclick="removeWork(${index})">${escapeHtml(t.remove)}</button>
+        </div>
+    `).join("");
+}
+
+function saveWork() {
+    document.querySelectorAll("[data-work]").forEach(input => {
+        const index = Number(input.dataset.work);
+        const key = input.dataset.key;
+
+        if (workItems[index]) {
+            workItems[index][key] = input.value;
+        }
+    });
+}
+
+function addWork() {
+    saveWork();
+    workItems.push({period:"",place:"",position:""});
+    renderWork();
+}
+
+function removeWork(index) {
+    saveWork();
+    workItems.splice(index,1);
+    renderWork();
+}
+
+function renderRel() {
+    const t = T[currentLang];
+
+    el("relList").innerHTML = relatives.map((item,index) => `
+        <div class="item-card">
+            <h3>${escapeHtml(t.relType)} ${index+1}</h3>
+
+            <label>${escapeHtml(t.relType)}</label>
+            <input data-rel="${index}" data-key="relationship"
+                value="${escapeHtml(item.relationship)}"
+                placeholder="Otasi, Onasi, Akasi...">
+
+            <label>${escapeHtml(t.relName)}</label>
+            <input data-rel="${index}" data-key="name"
+                value="${escapeHtml(item.name)}">
+
+            <label>${escapeHtml(t.relBirth)}</label>
+            <input data-rel="${index}" data-key="birth"
+                value="${escapeHtml(item.birth)}">
+
+            <label>${escapeHtml(t.relJob)}</label>
+            <input data-rel="${index}" data-key="job"
+                value="${escapeHtml(item.job)}">
+
+            <label>${escapeHtml(t.relAddress)}</label>
+            <input data-rel="${index}" data-key="address"
+                value="${escapeHtml(item.address)}">
+
+            <button type="button" class="danger"
+                onclick="removeRel(${index})">${escapeHtml(t.remove)}</button>
+        </div>
+    `).join("");
+}
+
+function saveRel() {
+    document.querySelectorAll("[data-rel]").forEach(input => {
+        const index = Number(input.dataset.rel);
+        const key = input.dataset.key;
+
+        if (relatives[index]) {
+            relatives[index][key] = input.value;
+        }
+    });
+}
+
+function addRel() {
+    saveRel();
+
+    relatives.push({
+        relationship:"",
+        name:"",
+        birth:"",
+        job:"",
+        address:""
+    });
+
+    renderRel();
+}
+
+function removeRel(index) {
+    saveRel();
+    relatives.splice(index,1);
+    renderRel();
+}
+
+function renderStep() {
+    document.querySelectorAll(".step").forEach((section,index) => {
+        section.classList.toggle("active", index+1 === page);
+    });
+
+    el("progressBar").style.width = (page*20) + "%";
+
+    el("back").style.visibility = page === 1 ? "hidden" : "visible";
+    el("next").style.display = page === 5 ? "none" : "block";
+
+    if (page === 5) summary();
+}
+
+function validatePage() {
+    const t = T[currentLang];
+
+    if (page === 1) {
+        const fio = el("fio")?.value.trim();
+
+        if (!fio) {
+            alert(t.required);
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function nextPage() {
+    if (!validatePage()) return;
+
+    if (page < 5) {
+        saveWork();
+        saveRel();
+        page++;
+        renderStep();
+    }
+}
+
+function previousPage() {
+    if (page > 1) {
+        saveWork();
+        saveRel();
+        page--;
+        renderStep();
+    }
+}
+
+function summary() {
+    const t = T[currentLang];
+
+    const personal = getPersonal();
+
+    let html = "";
+
+    t.fields.forEach(([key,label]) => {
+        html += `
+            <div class="summary-row">
+                <strong>${escapeHtml(label)}</strong>
+                ${escapeHtml(personal[key] || "—")}
+            </div>
+        `;
+    });
+
+    html += `<h3>${escapeHtml(t.workTitle)}</h3>`;
+
+    if (!workItems.length) {
+        html += `<p class="small">—</p>`;
+    }
+
+    workItems.forEach((item,index) => {
+        html += `
+            <div class="summary-row">
+                <strong>${index+1}. ${escapeHtml(item.period || "—")}</strong>
+                ${escapeHtml(item.place || "—")}<br>
+                ${escapeHtml(item.position || "—")}
+            </div>
+        `;
+    });
+
+    html += `<h3>${escapeHtml(t.relTitle)}</h3>`;
+
+    if (!relatives.length) {
+        html += `<p class="small">—</p>`;
+    }
+
+    relatives.forEach((item,index) => {
+        html += `
+            <div class="summary-row">
+                <strong>${index+1}. ${escapeHtml(item.relationship || "—")}</strong>
+                ${escapeHtml(item.name || "—")}<br>
+                ${escapeHtml(item.birth || "—")}<br>
+                ${escapeHtml(item.job || "—")}<br>
+                ${escapeHtml(item.address || "—")}
+            </div>
+        `;
+    });
+
+    el("summary").innerHTML = html;
+}
+
+el("language").addEventListener("change", event => {
+    currentLang = event.target.value;
+    applyLanguage();
+});
+
+el("addWorkBtn").addEventListener("click", addWork);
+el("addRelBtn").addEventListener("click", addRel);
+
+el("next").addEventListener("click", nextPage);
+el("back").addEventListener("click", previousPage);
+
+el("photo").addEventListener("change", event => {
+    const file = event.target.files[0];
+    const t = T[currentLang];
+
+    el("photoName").textContent = file ? file.name : t.noPhoto;
+
+    if (file) {
+        const reader = new FileReader();
+
+        reader.onload = e => {
+            el("photoPreview").src = e.target.result;
+            el("photoPreview").style.display = "block";
+        };
+
+        reader.readAsDataURL(file);
+    } else {
+        el("photoPreview").style.display = "none";
+    }
+});
+
+function showStatus(message,type) {
+    const status = el("status");
+    status.textContent = message;
+    status.className = type;
+}
+
+async function generateDocument() {
+    const t = T[currentLang];
+
+    if (!tg || !tg.initData) {
+        showStatus(t.telegramError,"error");
+        return;
+    }
+
+    if (!el("confirm").checked) {
+        showStatus(t.confirmError,"error");
+        return;
+    }
+
+    saveWork();
+    saveRel();
+
+    const personal = getPersonal();
+
+    if (!personal.fio) {
+        showStatus(t.required,"error");
+        page = 1;
+        renderStep();
+        return;
+    }
+
+    const button = el("generateBtn");
+    button.disabled = true;
+    button.textContent = t.loading;
+
+    el("downloadLink").style.display = "none";
+    showStatus(t.loading,"success");
+
+    try {
+        const payload = {
+            language: currentLang,
+            personal: personal,
+            work: workItems,
+            relatives: relatives
+        };
+
+        const formData = new FormData();
+
+        formData.append("payload", JSON.stringify(payload));
+        formData.append("init_data", tg.initData);
+
+        const photo = el("photo").files[0];
+
+        if (photo) {
+            formData.append("photo", photo);
+        }
+
+        const response = await fetch("/api/generate", {
+            method:"POST",
+            body:formData
+        });
+
+        if (!response.ok) {
+            let errorText = "HTTP " + response.status;
+
+            try {
+                const errorData = await response.json();
+                errorText = errorData.detail || errorData.error || errorText;
+            } catch (_) {}
+
+            throw new Error(errorText);
+        }
+
+        const blob = await response.blob();
+
+        if (!blob.size) {
+            throw new Error("Server returned an empty file.");
+        }
+
+        const url = URL.createObjectURL(blob);
+
+        const link = el("downloadLink");
+        link.href = url;
+        link.download = "HujjatMaker_hujjatlar.zip";
+        link.style.display = "block";
+
+        showStatus(t.success,"success");
+
+        link.onclick = () => {
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        };
+
+    } catch (error) {
+        showStatus(t.error + error.message,"error");
+    } finally {
+        button.disabled = false;
+        button.textContent = t.generate;
+    }
+}
+
+el("generateBtn").addEventListener("click", generateDocument);
+
+applyLanguage();
+</script>
+
+</body>
+</html>
