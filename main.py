@@ -170,32 +170,51 @@ def make_pdf(data, photo_bytes):
         story.append(t)
     pdf.build(story); return out.getvalue()
 
+
 @app.post("/api/generate")
 async def generate(payload: str = Form(...), photo: UploadFile | None = File(None), init_data: str = Form("")):
     if REQUIRE_TELEGRAM_AUTH:
         verify_init_data(init_data)
+
     try:
         data = json.loads(payload)
     except Exception:
         raise HTTPException(400, "Ma'lumotlar formati noto'g'ri.")
+
     personal = data.get("personal", {})
 
-if not str(personal.get("fio", "")).strip():
-    raise HTTPException(400, "F.I.O. kiritilishi shart.")
+    if not str(personal.get("fio", "")).strip():
+        raise HTTPException(400, "F.I.O. kiritilishi shart.")
 
-data.update(personal)
-data["work"] = data.get("work", [])
-data["relatives"] = data.get("relatives", [])
+    data.update(personal)
+    data["work"] = data.get("work", [])
+    data["relatives"] = data.get("relatives", [])
+
     photo_bytes = await photo.read() if photo else None
+
     docx_bytes = make_docx(data, photo_bytes)
     pdf_bytes = make_pdf(data, photo_bytes)
+
     mem = io.BytesIO()
+
     with zipfile.ZipFile(mem, "w", zipfile.ZIP_DEFLATED) as z:
-        safe = "".join(c for c in data["fio"] if c.isalnum() or c in " _-").strip().replace(" ", "_") or "malumotnoma"
+        safe = "".join(
+            c for c in data["fio"] if c.isalnum() or c in " _-"
+        ).strip().replace(" ", "_") or "malumotnoma"
+
         z.writestr(f"{safe}.docx", docx_bytes)
         z.writestr(f"{safe}.pdf", pdf_bytes)
+
     mem.seek(0)
-    return StreamingResponse(mem, media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="HujjatMaker_hujjatlar.zip"'})
+
+    return StreamingResponse(
+        mem,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": 'attachment; filename="HujjatMaker_hujjatlar.zip"'
+        }
+    )
+
 
 @app.get("/health")
 def health():
