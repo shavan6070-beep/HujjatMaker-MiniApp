@@ -991,20 +991,34 @@ async function generateDocument() {
             throw new Error(errorText);
         }
 
-        const blob = await response.blob();
+        
+const result = await response.json();
 
-        if (!blob.size) {
-            throw new Error("Server returned an empty file.");
-        }
+if (!result.download_url) {
+    throw new Error("Yuklab olish havolasi olinmadi.");
+}
 
-        const url = URL.createObjectURL(blob);
+const downloadUrl = new URL(result.download_url, window.location.origin).href;
+const link = el("downloadLink");
 
-        const link = el("downloadLink");
-        link.href = url;
-        link.download = "HujjatMaker_hujjatlar.zip";
-        link.style.display = "block";
+link.href = downloadUrl;
+link.download = result.file_name || "HujjatMaker_hujjatlar.zip";
+link.style.display = "block";
+link.textContent = "ZIP faylni yuklab olish";
 
-        showStatus(t.success,"success");
+link.onclick = function () {
+    if (tg && typeof tg.downloadFile === "function") {
+        tg.downloadFile({
+            url: downloadUrl,
+            file_name: result.file_name || "HujjatMaker_hujjatlar.zip"
+        });
+    } else {
+        window.location.href = downloadUrl;
+    }
+};
+
+showStatus(t.success, "success");
+
 
         link.onclick = () => {
             setTimeout(() => URL.revokeObjectURL(url), 60000);
