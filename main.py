@@ -231,8 +231,14 @@ async def generate(
     token = secrets.token_urlsafe(24)
     file_path = DOWNLOAD_DIR / f"{token}.zip"
 
+    
     with open(file_path, "wb") as f:
-    f.write(mem.getvalue())
+        f.write(mem.getvalue())
+
+    print("ZIP CREATED:", file_path)
+    print("ZIP EXISTS:", file_path.is_file())
+    print("ZIP SIZE:", file_path.stat().st_size if file_path.is_file() else 0)
+
 
 print("ZIP CREATED:", file_path)
 print("ZIP EXISTS:", file_path.is_file())
