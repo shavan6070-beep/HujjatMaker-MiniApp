@@ -1,15 +1,23 @@
 import os, json, hmac, hashlib, urllib.parse, io, zipfile
+import tempfile
+import secrets
+import time
+
 from datetime import datetime
 from pathlib import Path
+
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.background import BackgroundTask
+
 from docx import Document
 from docx.shared import Cm, Pt
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as RLImage
 from reportlab.lib import colors
@@ -24,6 +32,7 @@ app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 REQUIRE_TELEGRAM_AUTH = os.getenv("REQUIRE_TELEGRAM_AUTH", "true").lower() == "true"
+DOWNLOADS = {}
 
 def verify_init_data(init_data: str):
     if not BOT_TOKEN:
@@ -171,8 +180,13 @@ def make_pdf(data, photo_bytes):
     pdf.build(story); return out.getvalue()
 
 
+
 @app.post("/api/generate")
-async def generate(payload: str = Form(...), photo: UploadFile | None = File(None), init_data: str = Form("")):
+async def generate(
+    payload: str = Form(...),
+    photo: UploadFile | None = File(None),
+    init_data: str = Form("")
+):
     if REQUIRE_TELEGRAM_AUTH:
         verify_init_data(init_data)
 
@@ -182,7 +196,6 @@ async def generate(payload: str = Form(...), photo: UploadFile | None = File(Non
         raise HTTPException(400, "Ma'lumotlar formati noto'g'ri.")
 
     personal = data.get("personal", {})
-
     if not str(personal.get("fio", "")).strip():
         raise HTTPException(400, "F.I.O. kiritilishi shart.")
 
@@ -190,32 +203,82 @@ async def generate(payload: str = Form(...), photo: UploadFile | None = File(Non
     data["work"] = data.get("work", [])
     data["relatives"] = data.get("relatives", [])
 
+    # Qarindoshlik maydoni nomini moslashtirish
+    for rel in data["relatives"]:
+        if "relation" not in rel and "relationship" in rel:
+            rel["relation"] = rel["relationship"]
+
     photo_bytes = await photo.read() if photo else None
 
-    docx_bytes = make_docx(data, photo_bytes)
-    pdf_bytes = make_pdf(data, photo_bytes)
+    try:
+        docx_bytes = make_docx(data, photo_bytes)
+        pdf_bytes = make_pdf(data, photo_bytes)
+    except Exception as e:
+        raise HTTPException(500, f"Hujjat yaratishda xatolik: {str(e)}")
 
+    safe = "".join(
+        c for c in data["fio"]
+        if c.isalnum() or c in " _-"
+    ).strip().replace(" ", "_") or "malumotnoma"
+
+    # ZIP fayl yaratish
     mem = io.BytesIO()
-
     with zipfile.ZipFile(mem, "w", zipfile.ZIP_DEFLATED) as z:
-        safe = "".join(
-            c for c in data["fio"] if c.isalnum() or c in " _-"
-        ).strip().replace(" ", "_") or "malumotnoma"
-
         z.writestr(f"{safe}.docx", docx_bytes)
         z.writestr(f"{safe}.pdf", pdf_bytes)
 
+    # ZIP faylni serverda vaqtincha saqlash
     mem.seek(0)
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".zip") as tmp:
+        tmp.write(mem.read())
+        file_path = tmp.name
 
-    return StreamingResponse(
-        mem,
+    # Eski, muddati o'tgan havolalarni tozalash
+    now = time.time()
+    for old_token, item in list(DOWNLOADS.items()):
+        if now - item["created"] > 3600:
+            try:
+                os.remove(item["path"])
+            except OSError:
+                pass
+            DOWNLOADS.pop(old_token, None)
+
+    # Yangi yuklab olish havolasi
+    token = secrets.token_urlsafe(24)
+    DOWNLOADS[token] = {
+        "path": file_path,
+        "created": now
+    }
+
+    return JSONResponse({
+        "download_url": f"/api/download/{token}",
+        "file_name": "HujjatMaker_hujjatlar.zip"
+    })
+
+
+def remove_download_file(path):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+@app.get("/api/download/{token}")
+async def download_file(token: str):
+    item = DOWNLOADS.pop(token, None)
+
+    if not item:
+        raise HTTPException(404, "Yuklab olish havolasi eskirgan yoki noto'g'ri.")
+
+    return FileResponse(
+        path=item["path"],
         media_type="application/zip",
-        headers={
-            "Content-Disposition": 'attachment; filename="HujjatMaker_hujjatlar.zip"'
-        }
+        filename="HujjatMaker_hujjatlar.zip",
+        background=BackgroundTask(remove_download_file, item["path"])
     )
 
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
