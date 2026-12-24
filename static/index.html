@@ -16,12 +16,19 @@
 <section id="s2" class="card hidden"><h2 class="h" id="workTitle"></h2><p class="hint" id="workHint"></p><div id="workList"></div><button class="btn secondary" id="addWorkBtn" onclick="addWork()"></button></section>
 <section id="s3" class="card hidden"><h2 class="h" id="relTitle"></h2><p class="hint" id="relHint"></p><div id="relList"></div><button class="btn secondary" id="addRelBtn" onclick="addRel()"></button></section>
 <section id="s4" class="card hidden"><h2 class="h" id="photoTitle"></h2><p class="hint" id="photoHint"></p><div class="photo"><input type="file" id="photo" accept="image/*"><div class="small" id="photoName"></div></div><div style="margin-top:15px"><label id="checkLabel"></label><p class="small" id="checkHint"></p></div></section>
-<a id="downloadLink"
-   class="btn secondary download hidden"
-   style="display:inline-block;text-decoration:none;margin-top:12px;padding:14px 20px;color:#244333;background:#e8eeeb;border-radius:11px;font-weight:700"
-   download="HujjatMaker_hujjatlar.zip">
-   ZIP файлини юклаб олиш
-</a>
+
+<section id="s5" class="card hidden">
+  <h2 class="h" id="reviewTitle"></h2>
+  <div id="summary" class="done"></div>
+  <div class="actions">
+    <button class="btn primary" id="generateBtn" onclick="generate()"></button>
+  </div>
+  <p class="small" id="status" aria-live="polite"></p>
+  <a id="downloadLink"
+     class="btn secondary download hidden"
+     download="HujjatMaker_hujjatlar.zip"></a>
+</section>
+
 <div class="actions"><button class="btn secondary hidden" id="back" onclick="move(-1)"></button><button class="btn primary" id="next" onclick="move(1)"></button></div>
 </main>
 <script>
