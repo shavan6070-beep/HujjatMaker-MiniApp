@@ -232,7 +232,11 @@ async def generate(
     file_path = DOWNLOAD_DIR / f"{token}.zip"
 
     with open(file_path, "wb") as f:
-        f.write(mem.getvalue())
+    f.write(mem.getvalue())
+
+print("ZIP CREATED:", file_path)
+print("ZIP EXISTS:", file_path.is_file())
+print("ZIP SIZE:", file_path.stat().st_size if file_path.is_file() else 0)
 
     return JSONResponse({
         "download_url": f"/api/download/{token}",
@@ -253,6 +257,10 @@ async def download_file(token: str):
         raise HTTPException(404, "Noto'g'ri yuklab olish havolasi.")
 
     file_path = DOWNLOAD_DIR / f"{token}.zip"
+
+    print("DOWNLOAD REQUEST:", token)
+print("DOWNLOAD PATH:", file_path)
+print("DOWNLOAD EXISTS:", file_path.is_file())
 
     if not file_path.is_file():
         raise HTTPException(404, "ZIP fayl topilmadi yoki havola eskirgan.")
