@@ -88,51 +88,251 @@ def get_labels(data):
     lang = data.get("language", "uzc")
     return LABELS.get(lang, LABELS["uzc"])
 
-def make_docx(data, photo_bytes):
+
+def make_pdf(data, photo_bytes):
+    from xml.sax.saxutils import escape
+    from reportlab.platypus import PageBreak, KeepTogether
+
     labels = get_labels(data)
-    doc = Document()
-    sec = doc.sections[0]
-    sec.top_margin = Cm(1.5); sec.bottom_margin = Cm(1.5)
-    sec.left_margin = Cm(2); sec.right_margin = Cm(1.5)
-    normal = doc.styles["Normal"]
-    normal.font.name = "Times New Roman"; normal.font.size = Pt(11)
+    out = io.BytesIO()
+
+    pdf = SimpleDocTemplate(
+        out,
+        pagesize=A4,
+        rightMargin=1.5*cm,
+        leftMargin=1.5*cm,
+        topMargin=1.3*cm,
+        bottomMargin=1.3*cm
+    )
+
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+    if Path(font_path).exists():
+        if "HMDejaVu" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("HMDejaVu", font_path))
+            pdfmetrics.registerFont(
+                TTFont("HMDejaVu-Bold", bold_path)
+            )
+        font, bold = "HMDejaVu", "HMDejaVu-Bold"
+    else:
+        font, bold = "Helvetica", "Helvetica-Bold"
+
+    styles = getSampleStyleSheet()
+
+    body = ParagraphStyle(
+        "HMBody",
+        parent=styles["BodyText"],
+        fontName=font,
+        fontSize=8.5,
+        leading=11,
+        spaceAfter=2
+    )
+
+    heading = ParagraphStyle(
+        "HMHeading",
+        parent=body,
+        fontName=bold,
+        fontSize=12,
+        leading=15,
+        alignment=1,
+        spaceAfter=3
+    )
+
+    name_style = ParagraphStyle(
+        "HMName",
+        parent=body,
+        fontName=bold,
+        fontSize=10,
+        alignment=1,
+        spaceAfter=5
+    )
+
+    label_style = ParagraphStyle(
+        "HMLabel",
+        parent=body,
+        fontName=bold,
+        fontSize=8,
+        leading=10
+    )
+
+    value_style = ParagraphStyle(
+        "HMValue",
+        parent=body,
+        fontSize=9,
+        leading=11,
+        spaceAfter=5
+    )
+
+    story = []
+
+    # SARLAVHA VA FOTO
+    title_content = [
+        Paragraph(escape(labels["title"]), heading),
+        Paragraph(escape(data.get("fio", "")), name_style)
+    ]
+
+    photo = ""
     if photo_bytes:
-        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        p.add_run().add_picture(io.BytesIO(photo_bytes), width=Cm(3), height=Cm(4))
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = p.add_run(labels["title"]); r.bold = True; r.font.name = "Times New Roman"; r.font.size = Pt(16)
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = p.add_run(data.get("fio", "")); r.bold = True; r.font.size = Pt(13)
+        try:
+            photo = RLImage(
+                io.BytesIO(photo_bytes),
+                width=3*cm,
+                height=4*cm
+            )
+        except Exception:
+            photo = ""
+
+    header = Table(
+        [[title_content, photo]],
+        colWidths=[14*cm, 3.5*cm]
+    )
+
+    header.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("ALIGN", (0, 0), (0, 0), "CENTER"),
+        ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5)
+    ]))
+
+    story.append(header)
+
+    # SHAXSIY MA'LUMOTLAR: IKKI USTUN
+    fields = [
+        (label, key)
+        for label, key in labels["fields"]
+        if key != "fio"
+    ]
+
+    rows = []
+
+    for i in range(0, len(fields), 2):
+        row = []
+
+        for j in range(2):
+            if i + j >= len(fields):
+                row.append("")
+                continue
+
+            label, key = fields[i + j]
+            value = data.get(key, "")
+
+            if key == "birth_date" and not value:
+                value = data.get("birth_year", "")
+
+            content = [
+                Paragraph(escape(label), label_style),
+                Paragraph(escape(str(value or "—")), value_style)
+            ]
+
+            row.append(content)
+
+        rows.append(row)
+
+    personal_table = Table(
+        rows,
+        colWidths=[8.75*cm, 8.75*cm]
+    )
+
+    personal_table.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 2),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, -1), 2),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 1)
+    ]))
+
+    story.append(personal_table)
+
+    # MEHNAT FAOLIYATI
     works = data.get("work", [])
+
     if works:
-        p = doc.add_paragraph(); r = p.add_run(labels["work"]); r.bold = True
+        story.append(Spacer(1, 8))
+        story.append(Paragraph(escape(labels["work"]), heading))
+
         for item in works:
-            p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(1)
-            p.add_run(f'{item.get("period","")}: ').bold = True
-            p.add_run(item.get("position", ""))
-    for label, key in labels["fields"]:
-        if key == "fio":
-            continue
-        p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(2)
-        p.add_run(label + " ").bold = True
-        value = data.get(key, "")
-        if key == "birth_date" and not value:
-            value = data.get("birth_year", "")
-        p.add_run(value or "—")
+            period = escape(str(item.get("period", "")))
+            position = escape(str(item.get("position", "")))
+
+            story.append(
+                Paragraph(
+                    f"{period} – {position}",
+                    body
+                )
+            )
+
+    # YAQIN QARINDOSHLAR
     relatives = data.get("relatives", [])
+
     if relatives:
-        doc.add_page_break()
-        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = p.add_run(labels["relatives"]); r.bold = True; r.font.size = Pt(13)
-        table = doc.add_table(rows=1, cols=5); table.alignment = WD_TABLE_ALIGNMENT.CENTER; table.style = "Table Grid"
-        for i, h in enumerate(labels["table"]):
-            set_cell_text(table.rows[0].cells[i], h, True, 8); set_cell_shading(table.rows[0].cells[i], "D9EAD3")
+        story.append(PageBreak())
+
+        story.append(
+            Paragraph(
+                escape(data.get("fio", "")),
+                name_style
+            )
+        )
+
+        story.append(
+            Paragraph(
+                escape(labels["relatives"]),
+                heading
+            )
+        )
+
+        rows = [[
+            Paragraph(escape(str(x)), label_style)
+            for x in labels["table"]
+        ]]
+
         for rel in relatives:
-            cells = table.add_row().cells
-            vals = [rel.get("relation",""), rel.get("name",""), rel.get("birth",""), rel.get("job",""), rel.get("address","")]
-            for i, v in enumerate(vals):
-                set_cell_text(cells[i], v, False, 8); cells[i].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-    out = io.BytesIO(); doc.save(out); return out.getvalue()
+            values = [
+                rel.get("relation", rel.get("relationship", "")),
+                rel.get("name", ""),
+                rel.get("birth", ""),
+                rel.get("job", ""),
+                rel.get("address", "")
+            ]
+
+            rows.append([
+                Paragraph(
+                    escape(str(value or "—")),
+                    body
+                )
+                for value in values
+            ])
+
+        t = Table(
+            rows,
+            colWidths=[
+                2.2*cm,
+                3.4*cm,
+                3.1*cm,
+                4.0*cm,
+                4.3*cm
+            ],
+            repeatRows=1
+        )
+
+        t.setStyle(TableStyle([
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 3),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5)
+        ]))
+
+        story.append(t)
+
+    pdf.build(story)
+    return out.getvalue()
 
 def make_pdf(data, photo_bytes):
     from xml.sax.saxutils import escape
