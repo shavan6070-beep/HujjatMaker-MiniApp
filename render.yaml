@@ -10,3 +10,5 @@ services:
         sync: false
       - key: REQUIRE_TELEGRAM_AUTH
         value: "true"
+      - key: DATA_DIR
+        value: /var/data
