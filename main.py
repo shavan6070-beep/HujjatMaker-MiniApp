@@ -149,92 +149,175 @@ def get_labels(data):
     return LABELS.get(data.get("language", "uzc"), LABELS["uzc"])
 
 
+
 def make_docx(data, photo_bytes):
     labels = get_labels(data)
     doc = Document()
-    section = doc.sections[0]
-    section.top_margin = Cm(1.5)
-    section.bottom_margin = Cm(1.5)
-    section.left_margin = Cm(2)
-    section.right_margin = Cm(2)
 
+    # Sahifa sozlamalari
+    section = doc.sections[0]
+    section.page_width = Cm(21)
+    section.page_height = Cm(29.7)
+    section.top_margin = Cm(1.3)
+    section.bottom_margin = Cm(1.3)
+    section.left_margin = Cm(1.5)
+    section.right_margin = Cm(1.5)
+
+    # Asosiy shrift
     normal = doc.styles["Normal"]
     normal.font.name = "Times New Roman"
-    normal.font.size = Pt(11)
+    normal.font.size = Pt(10)
 
+    # Mehnat faoliyati sarlavhalari
+    work_headers = {
+        "uz": ["Ish davri", "Ish joyi", "Lavozimi"],
+        "uzc": ["Иш даври", "Иш жойи", "Лавозими"],
+        "ru": ["Период работы", "Место работы", "Должность"],
+        "en": ["Employment period", "Workplace", "Position"]
+    }.get(data.get("language", "uzc"), ["Иш даври", "Иш жойи", "Лавозими"])
+
+    # SARLAVHA VA FOTO
     header = doc.add_table(rows=1, cols=2)
     header.alignment = WD_TABLE_ALIGNMENT.CENTER
     header.autofit = False
-    header.columns[0].width = Cm(13)
-    header.columns[1].width = Cm(3)
+
+    header.columns[0].width = Cm(14.5)
+    header.columns[1].width = Cm(3.5)
+
     left, right = header.rows[0].cells
-    left.width = Cm(13)
-    right.width = Cm(3)
+    left.width = Cm(14.5)
+    right.width = Cm(3.5)
+
     p = left.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run(labels["title"])
     r.bold = True
     r.font.name = "Times New Roman"
     r.font.size = Pt(14)
+
     p = left.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run(str(data.get("fio", "")))
     r.bold = True
     r.font.name = "Times New Roman"
     r.font.size = Pt(12)
+
     if photo_bytes:
         try:
             p = right.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-            p.add_run().add_picture(io.BytesIO(photo_bytes), width=Cm(3), height=Cm(4))
+            p.add_run().add_picture(
+                io.BytesIO(photo_bytes),
+                width=Cm(3),
+                height=Cm(4)
+            )
         except Exception:
             pass
 
-    fields = [(label, key) for label, key in labels["fields"] if key != "fio"]
+    # SHAXSIY MA'LUMOTLAR
+    fields = [
+        (label, key)
+        for label, key in labels["fields"]
+        if key != "fio"
+    ]
+
     table = doc.add_table(rows=0, cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+
     for label, key in fields:
         cells = table.add_row().cells
+
         value = data.get(key, "")
         if key == "birth_date" and not value:
             value = data.get("birth_year", "")
-        set_cell_text(cells[0], label, True, 9)
-        set_cell_text(cells[1], value, False, 10)
+
         cells[0].width = Cm(7.5)
-        cells[1].width = Cm(9)
+        cells[1].width = Cm(10.5)
+
         cells[0].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
         cells[1].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
 
+        set_cell_text(cells[0], label, True, 9)
+        set_cell_text(cells[1], value, False, 10)
+
+    # MEHNAT FAOLIYATI
     works = data.get("work", []) or []
+
     if works:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run(labels["work"])
         r.bold = True
+        r.font.name = "Times New Roman"
         r.font.size = Pt(12)
+
         work_table = doc.add_table(rows=1, cols=3)
         work_table.style = "Table Grid"
-        for cell, text in zip(work_table.rows[0].cells, ["Ish davri", "Ish joyi", "Lavozimi"]):
+        work_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        work_table.autofit = False
+
+        widths = [Cm(3.5), Cm(9), Cm(5.5)]
+
+        for i, (cell, text) in enumerate(zip(work_table.rows[0].cells, work_headers)):
+            cell.width = widths[i]
             set_cell_text(cell, text, True, 9)
             set_cell_shading(cell)
+
         for item in works:
             cells = work_table.add_row().cells
-            for cell, key in zip(cells, ["period", "place", "position"]):
-                set_cell_text(cell, item.get(key, ""), False, 9)
 
+            values = [
+                item.get("period", ""),
+                item.get("place", ""),
+                item.get("position", "")
+            ]
+
+            for i, (cell, value) in enumerate(zip(cells, values)):
+                cell.width = widths[i]
+                set_cell_text(cell, value, False, 9)
+
+    # YAQIN QARINDOSHLAR
     relatives = data.get("relatives", []) or []
+
     if relatives:
         doc.add_page_break()
+
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p.add_run(str(data.get("fio", "")))
+        r.bold = True
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(10)
+
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run(labels["relatives"])
         r.bold = True
+        r.font.name = "Times New Roman"
         r.font.size = Pt(12)
+
         rel_table = doc.add_table(rows=1, cols=5)
         rel_table.style = "Table Grid"
-        for cell, text in zip(rel_table.rows[0].cells, labels["table"]):
+        rel_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        rel_table.autofit = False
+
+        widths = [
+            Cm(2.4), Cm(4), Cm(3.2), Cm(4), Cm(4.4)
+        ]
+
+        # Jadval sarlavhalari
+        for i, (cell, text) in enumerate(zip(rel_table.rows[0].cells, labels["table"])):
+            cell.width = widths[i]
             set_cell_text(cell, text, True, 8)
             set_cell_shading(cell)
+
+        # Sarlavha keyingi sahifalarda ham takrorlansin
+        trPr = rel_table.rows[0]._tr.get_or_add_trPr()
+        tblHeader = OxmlElement("w:tblHeader")
+        tblHeader.set(qn("w:val"), "true")
+        trPr.append(tblHeader)
+
         for rel in relatives:
             values = [
                 rel.get("relationship", rel.get("relation", "")),
@@ -243,8 +326,11 @@ def make_docx(data, photo_bytes):
                 rel.get("job", ""),
                 rel.get("address", "")
             ]
+
             cells = rel_table.add_row().cells
-            for cell, value in zip(cells, values):
+
+            for i, (cell, value) in enumerate(zip(cells, values)):
+                cell.width = widths[i]
                 set_cell_text(cell, value, False, 8)
 
     out = io.BytesIO()
@@ -254,32 +340,50 @@ def make_docx(data, photo_bytes):
 
 def make_pdf(data, photo_bytes):
     from xml.sax.saxutils import escape
-    from reportlab.platypus import PageBreak, KeepTogether
+    from reportlab.platypus import PageBreak
 
     labels = get_labels(data)
     out = io.BytesIO()
 
+    # Word bilan bir xil A4 va hoshiyalar
     pdf = SimpleDocTemplate(
         out,
         pagesize=A4,
-        rightMargin=1.5*cm,
-        leftMargin=1.5*cm,
-        topMargin=1.3*cm,
-        bottomMargin=1.3*cm
+        rightMargin=1.5 * cm,
+        leftMargin=1.5 * cm,
+        topMargin=1.3 * cm,
+        bottomMargin=1.3 * cm
     )
 
-    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-    bold_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    # Times New Roman bilan o'lchamlari yaqin Liberation Serif.
+    # Agar serverda topilmasa, DejaVu Sans ishlatiladi.
+    font_candidates = [
+        (
+            "/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf",
+            "/usr/share/fonts/truetype/liberation2/LiberationSerif-Bold.ttf"
+        ),
+        (
+            "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
+        ),
+        (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        )
+    ]
 
-    if Path(font_path).exists():
-        if "HMDejaVu" not in pdfmetrics.getRegisteredFontNames():
-            pdfmetrics.registerFont(TTFont("HMDejaVu", font_path))
-            pdfmetrics.registerFont(
-                TTFont("HMDejaVu-Bold", bold_path)
-            )
-        font, bold = "HMDejaVu", "HMDejaVu-Bold"
-    else:
-        font, bold = "Helvetica", "Helvetica-Bold"
+    font = "Helvetica"
+    bold = "Helvetica-Bold"
+
+    for regular_path, bold_path in font_candidates:
+        if Path(regular_path).exists() and Path(bold_path).exists():
+            if "HMFont" not in pdfmetrics.getRegisteredFontNames():
+                pdfmetrics.registerFont(TTFont("HMFont", regular_path))
+                pdfmetrics.registerFont(TTFont("HMBold", bold_path))
+
+            font = "HMFont"
+            bold = "HMBold"
+            break
 
     styles = getSampleStyleSheet()
 
@@ -287,7 +391,7 @@ def make_pdf(data, photo_bytes):
         "HMBody",
         parent=styles["BodyText"],
         fontName=font,
-        fontSize=8.5,
+        fontSize=9,
         leading=11,
         spaceAfter=2
     )
@@ -302,11 +406,22 @@ def make_pdf(data, photo_bytes):
         spaceAfter=3
     )
 
+    title_style = ParagraphStyle(
+        "HMTitle",
+        parent=body,
+        fontName=bold,
+        fontSize=14,
+        leading=17,
+        alignment=1,
+        spaceAfter=3
+    )
+
     name_style = ParagraphStyle(
         "HMName",
         parent=body,
         fontName=bold,
-        fontSize=10,
+        fontSize=12,
+        leading=14,
         alignment=1,
         spaceAfter=5
     )
@@ -315,40 +430,49 @@ def make_pdf(data, photo_bytes):
         "HMLabel",
         parent=body,
         fontName=bold,
-        fontSize=8,
-        leading=10
+        fontSize=9,
+        leading=11
     )
 
     value_style = ParagraphStyle(
         "HMValue",
         parent=body,
-        fontSize=9,
-        leading=11,
-        spaceAfter=5
+        fontName=font,
+        fontSize=10,
+        leading=12
     )
 
     story = []
 
+    # Mehnat faoliyati sarlavhalari
+    work_headers = {
+        "uz": ["Ish davri", "Ish joyi", "Lavozimi"],
+        "uzc": ["Иш даври", "Иш жойи", "Лавозими"],
+        "ru": ["Период работы", "Место работы", "Должность"],
+        "en": ["Employment period", "Workplace", "Position"]
+    }.get(data.get("language", "uzc"), ["Иш даври", "Иш жойи", "Лавозими"])
+
     # SARLAVHA VA FOTO
     title_content = [
-        Paragraph(escape(labels["title"]), heading),
-        Paragraph(escape(data.get("fio", "")), name_style)
+        Paragraph(escape(labels["title"]), title_style),
+        Paragraph(escape(str(data.get("fio", ""))), name_style)
     ]
 
     photo = ""
+
     if photo_bytes:
         try:
             photo = RLImage(
                 io.BytesIO(photo_bytes),
-                width=3*cm,
-                height=4*cm
+                width=3 * cm,
+                height=4 * cm
             )
         except Exception:
             photo = ""
 
     header = Table(
         [[title_content, photo]],
-        colWidths=[14*cm, 3.5*cm]
+        colWidths=[14.5 * cm, 3.5 * cm]
     )
 
     header.setStyle(TableStyle([
@@ -363,7 +487,7 @@ def make_pdf(data, photo_bytes):
 
     story.append(header)
 
-    # SHAXSIY MA'LUMOTLAR: IKKI USTUN
+    # SHAXSIY MA'LUMOTLAR
     fields = [
         (label, key)
         for label, key in labels["fields"]
@@ -372,73 +496,84 @@ def make_pdf(data, photo_bytes):
 
     rows = []
 
-    for i in range(0, len(fields), 2):
-        row = []
+    for label, key in fields:
+        value = data.get(key, "")
 
-        for j in range(2):
-            if i + j >= len(fields):
-                row.append("")
-                continue
+        if key == "birth_date" and not value:
+            value = data.get("birth_year", "")
 
-            label, key = fields[i + j]
-            value = data.get(key, "")
-
-            if key == "birth_date" and not value:
-                value = data.get("birth_year", "")
-
-            content = [
-                Paragraph(escape(label), label_style),
-                Paragraph(escape(str(value or "—")), value_style)
-            ]
-
-            row.append(content)
-
-        rows.append(row)
+        rows.append([
+            Paragraph(escape(str(label)), label_style),
+            Paragraph(escape(str(value or "—")), value_style)
+        ])
 
     personal_table = Table(
         rows,
-        colWidths=[8.75*cm, 8.75*cm]
+        colWidths=[7.5 * cm, 10.5 * cm]
     )
 
     personal_table.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 2),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 3),
         ("TOPPADDING", (0, 0), (-1, -1), 2),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 1)
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2)
     ]))
 
     story.append(personal_table)
 
     # MEHNAT FAOLIYATI
-    works = data.get("work", [])
+    works = data.get("work", []) or []
 
     if works:
-        story.append(Spacer(1, 8))
+        story.append(Spacer(1, 5))
         story.append(Paragraph(escape(labels["work"]), heading))
 
-        for item in works:
-            period = escape(str(item.get("period", "")))
-            place = escape(str(item.get("place", "")))
-            position = escape(str(item.get("position", "")))
+        rows = [[
+            Paragraph(escape(x), label_style)
+            for x in work_headers
+        ]]
 
-            story.append(
-                Paragraph(
-                    f"{period} – {place} – {position}",
-                    body
-                )
-            )
+        for item in works:
+            values = [
+                item.get("period", ""),
+                item.get("place", ""),
+                item.get("position", "")
+            ]
+
+            rows.append([
+                Paragraph(escape(str(value or "—")), body)
+                for value in values
+            ])
+
+        work_table = Table(
+            rows,
+            colWidths=[3.5 * cm, 9 * cm, 5.5 * cm],
+            repeatRows=1
+        )
+
+        work_table.setStyle(TableStyle([
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EAF2F8")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 3),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4)
+        ]))
+
+        story.append(work_table)
 
     # YAQIN QARINDOSHLAR
-    relatives = data.get("relatives", [])
+    relatives = data.get("relatives", []) or []
 
     if relatives:
         story.append(PageBreak())
 
         story.append(
             Paragraph(
-                escape(data.get("fio", "")),
-                name_style
+                escape(str(data.get("fio", ""))),
+                body
             )
         )
 
@@ -456,7 +591,7 @@ def make_pdf(data, photo_bytes):
 
         for rel in relatives:
             values = [
-                rel.get("relation", rel.get("relationship", "")),
+                rel.get("relationship", rel.get("relation", "")),
                 rel.get("name", ""),
                 rel.get("birth", ""),
                 rel.get("job", ""),
@@ -464,36 +599,34 @@ def make_pdf(data, photo_bytes):
             ]
 
             rows.append([
-                Paragraph(
-                    escape(str(value or "—")),
-                    body
-                )
+                Paragraph(escape(str(value or "—")), body)
                 for value in values
             ])
 
-        t = Table(
+        rel_table = Table(
             rows,
             colWidths=[
-                2.2*cm,
-                3.4*cm,
-                3.1*cm,
-                4.0*cm,
-                4.3*cm
+                2.4 * cm,
+                4 * cm,
+                3.2 * cm,
+                4 * cm,
+                4.4 * cm
             ],
             repeatRows=1
         )
 
-        t.setStyle(TableStyle([
+        rel_table.setStyle(TableStyle([
             ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EAF2F8")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
             ("LEFTPADDING", (0, 0), (-1, -1), 3),
             ("RIGHTPADDING", (0, 0), (-1, -1), 3),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5)
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4)
         ]))
 
-        story.append(t)
+        story.append(rel_table)
 
     pdf.build(story)
     return out.getvalue()
