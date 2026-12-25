@@ -1018,12 +1018,6 @@ link.onclick = function (event) {
 };
 
 showStatus(t.success, "success");
-
-
-        link.onclick = () => {
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-        };
-
     } catch (error) {
         showStatus(t.error + error.message,"error");
     } finally {
