@@ -227,13 +227,6 @@ async def generate(
     with zipfile.ZipFile(mem, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{safe}.docx", docx_bytes)
         z.writestr(f"{safe}.pdf", pdf_bytes)
-
-        for old_file in DOWNLOAD_DIR.glob("*.zip"):
-        try:
-            if time.time() - old_file.stat().st_mtime > 3600:
-                old_file.unlink()
-        except OSError:
-            pass
             
     token = secrets.token_urlsafe(24)
     file_path = DOWNLOAD_DIR / f"{token}.zip"
