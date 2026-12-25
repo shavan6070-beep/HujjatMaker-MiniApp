@@ -228,6 +228,13 @@ async def generate(
         z.writestr(f"{safe}.docx", docx_bytes)
         z.writestr(f"{safe}.pdf", pdf_bytes)
 
+        for old_file in DOWNLOAD_DIR.glob("*.zip"):
+        try:
+            if time.time() - old_file.stat().st_mtime > 3600:
+                old_file.unlink()
+        except OSError:
+            pass
+            
     token = secrets.token_urlsafe(24)
     file_path = DOWNLOAD_DIR / f"{token}.zip"
 
@@ -252,6 +259,7 @@ def remove_download_file(path):
 
 
 
+
 @app.get("/api/download/{token}")
 async def download_file(token: str):
     if not token or not all(c.isalnum() or c in "_-" for c in token):
@@ -269,14 +277,5 @@ async def download_file(token: str):
     return FileResponse(
         path=str(file_path),
         media_type="application/zip",
-        filename="HujjatMaker_hujjatlar.zip",
-        background=BackgroundTask(remove_download_file, str(file_path))
+        filename="HujjatMaker_hujjatlar.zip"
     )
-
-
-
-@app.get("/health")
-def health():
-    return {"status": "ok"}
-
-
